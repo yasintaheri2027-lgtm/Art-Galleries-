@@ -21,13 +21,6 @@
   --sh:0 1px 2px rgba(16,24,40,.05),0 6px 16px -10px rgba(16,24,40,.12);
   --rad:16px;--ease:cubic-bezier(.22,.8,.2,1);
   color-scheme:light}
-@media (prefers-color-scheme:dark){:root{
-  --brand:#ff8a4c;--brand-d:#ffb088;--brand-s:#2a1c14;
-  --ink:#1b202b;--ink-2:#262c3a;
-  --bg:#0d1016;--card:#161a22;--t:#eef0f4;--m:#9aa3b2;--b:#262c38;--soft:#1d222c;
-  --ok:#32d583;--r:#f97066;--redbg:#3a1a1e;--warn:#fdb022;--onp:#1a0c04;
-  --sh:0 1px 2px rgba(0,0,0,.4)}}
-
 /* ===== base ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -208,6 +201,10 @@ textarea{resize:vertical;min-height:64px}
 .pimgs img{display:block;width:100%;margin-bottom:8px;border:1px solid var(--b);-webkit-touch-callout:default;user-select:auto}
 #print{display:none}
 
+.ibar{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.ibar .nm{flex:1;min-width:0}.ibar .nm b{display:block;font-size:14.5px;font-weight:700}.ibar .nm small{font-size:12px;color:var(--m)}
+.ibar .btn{flex:none;padding:10px 20px}
+.ibar .no{background:var(--brand-s);color:var(--brand-d)}
 /* ===== lock screen ===== */
 .lockc{padding:30px 20px 22px;text-align:center}
 .lk{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:16px;background:var(--brand-s);color:var(--brand-d)}
@@ -602,7 +599,7 @@ function fmtMoney(el){
 }
 /* ---------- داده ---------- */
 const U='ریال',fr=n=>fa(n)+' '+U;
-const KEY='booths_db_v1',NB=13,APPV='1405-09-18b';
+const KEY='booths_db_v1',NB=13,APPV='1405-09-18d';
 const defDB=()=>({title:'مجموعه غرفه‌ها',booths:Array.from({length:NB},(_,i)=>({id:'b'+(i+1),name:'غرفه '+fa(i+1),owner:''})),sales:{},notes:{}});
 let DB=(()=>{let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.booths)return d}catch(e){}if(raw)try{localStorage.setItem(KEY+'_broken',raw)}catch(e){}return defDB()})();
 function DBfix(){
@@ -752,7 +749,7 @@ function render(){
   const app=$('#app');
   if(v!=='settings')S_.unlocked=false;
   document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='booth'&&t.dataset.v==='home')));
-  app.innerHTML=v==='home'?homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='report'?reportHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
+  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='report'?reportHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
   if(v==='settings'&&DB.pw&&!S_.unlocked)setTimeout(()=>{const e=$('#pw_in');if(e)e.focus()},350);
   if(S_.last!==v){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');S_.last=v;if(v==='home')countUp();clearTimeout(S_.et);S_.et=setTimeout(()=>app.classList.remove('enter'),1500)}
 }
@@ -835,6 +832,7 @@ document.addEventListener('click',e=>{
     DB.booths.forEach((b,i)=>{b.name=nmz($('#s_n_'+b.id).value)||('غرفه '+fa(i+1));b.owner=nmz($('#s_o_'+b.id).value)});
     save();render();toast('تنظیمات ذخیره شد ')}
   else if(a==='unlock')doUnlock();
+  else if(a==='install'){if(DEFER){DEFER.prompt();DEFER.userChoice.finally(()=>{DEFER=null;render()})}}
   else if(a==='pwset')setPw();
   else if(a==='pwdel')ask('رمز تنظیمات حذف شود؟',()=>{delete DB.pw;save();render();toast('رمز حذف شد')});
   else if(a==='backup')backupModal();
@@ -852,7 +850,9 @@ function dayRoll(){const n=today();if(n===T0)return;const o=T0;T0=n;if(S_.date==
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayRoll()});
 window.addEventListener('focus',dayRoll);window.addEventListener('pageshow',dayRoll);
 let DEFER=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;try{if(S_.view==='home')render()}catch(_){}});
+window.addEventListener('appinstalled',()=>{DEFER=null;try{render()}catch(_){}});
+function installCard(){if(!DEFER)return'';return`<section class="card ibar"><span class="no"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/></svg></span><div class="nm"><b>نصب برنامه</b><small>مثل یک اپ روی گوشی نصب شود</small></div><button class="btn" data-act="install">نصب</button></section>`}
 try{history.replaceState({v:'home'},'')}catch(e){}
 render();
 
