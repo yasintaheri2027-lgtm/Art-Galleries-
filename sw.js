@@ -1,4 +1,4 @@
-const CACHE = 'booths-v1405-09-18d';
+const CACHE = 'booths-v1405-09-18e';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
