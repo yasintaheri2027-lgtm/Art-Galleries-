@@ -236,6 +236,92 @@ textarea{resize:vertical;min-height:64px}
 @keyframes reveal{from{clip-path:inset(-10px -10px -10px 100%)}to{clip-path:inset(-10px -10px -10px -10px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* ===== v2: wider layout, new panels, hero total, status page ===== */
+main#app{max-width:720px;padding:14px 12px 0}
+#datebar{max-width:696px;margin:12px 12px 0;border-radius:18px}
+@media(min-width:744px){#datebar{margin-inline:auto}}
+#tabs>div{max-width:720px}
+#tabs button{font-size:11px}
+.card{padding:18px;border-radius:22px}
+.card h3{margin:-18px -18px 16px;padding:14px 18px;border-radius:21px 21px 0 0;font-size:14.5px}
+.tile{position:relative;display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#fff1e8,#ffd6bd);color:var(--brand-d);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* hero total */
+.hero{position:relative;margin-bottom:16px;padding:22px 20px 18px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#ff8a3d 0%,#f26522 48%,#c2410c 100%);box-shadow:0 18px 36px -18px rgba(194,65,12,.7);overflow:hidden}
+.hero::after{content:"";position:absolute;inset-inline-start:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero>*{position:relative;z-index:1}
+.hero .hl{font-size:15px;font-weight:700;opacity:.96}
+.hero .hn{margin:8px 0 2px;font-size:44px;font-weight:800;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .hn small{margin-inline-start:8px;font-size:15px;font-weight:600;letter-spacing:0;opacity:.92}
+.hero .hd{font-size:12.5px;opacity:.92}
+.hero .delta.up,.hero .delta.dn{margin-top:8px;background:rgba(255,255,255,.22);color:#fff}
+.hero .hs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hero .hs.c3{grid-template-columns:repeat(3,1fr);gap:8px}
+.hero .hs>div{min-width:0;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.17)}
+.hero .hs.c3>div{padding:10px 9px}
+.hero .hs span{display:block;font-size:12px;opacity:.92}
+.hero .hs b{display:block;margin-top:2px;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero .hs.c3 b{font-size:14px}
+.btn.wht{background:#fff;color:var(--brand-d)}
+
+/* booth panels */
+.bl{display:grid;gap:12px;margin-bottom:16px}
+.bp{display:flex;align-items:center;gap:14px;width:100%;min-height:86px;padding:16px;border:1px solid var(--b);border-radius:22px;background:var(--card);text-align:right;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 28px -18px rgba(16,24,40,.28);transition:transform .15s var(--ease)}
+button.bp:active{transform:scale(.985)}
+.bp.static{margin-bottom:14px}
+.bp .nm{flex:1;min-width:0}
+.bp .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16.5px;font-weight:700}
+.bp .nm small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--m)}
+.bp .amt{flex:none;text-align:left;direction:ltr}
+.bp .amt b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.bp .amt small{display:block;font-size:11px;color:var(--m)}
+.bp .amt.nil b{color:#c4c8d0}
+
+/* entry panels */
+.ep{margin-bottom:12px;padding:16px;border:1px solid var(--b);border-radius:22px;background:var(--card);box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 28px -18px rgba(16,24,40,.28)}
+.ep .ehead{display:flex;align-items:center;gap:14px}
+.ep .efld{margin-top:14px}
+.ep .efld input{padding:15px 14px;border-radius:16px;background:var(--soft);font-size:22px;font-weight:800}
+.ep .efld .chip{display:grid;place-items:center;min-width:56px;border-radius:16px;font-size:18px}
+.ep .efld input::placeholder{font-size:15px;font-weight:500}
+.ep input.nt{margin-top:10px;padding:11px 14px;border-radius:14px;font-size:13.5px}
+
+/* status page */
+.seg{display:flex;gap:4px;margin-bottom:14px;padding:4px;border-radius:18px;background:#e7e9ee}
+.seg button{flex:1;padding:11px 0;border:0;border-radius:14px;background:transparent;color:var(--m);font-size:14px;font-weight:700;transition:background .2s,color .2s}
+.seg button.on{background:var(--card);color:var(--brand-d);box-shadow:0 1px 4px rgba(16,24,40,.14)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.tile3{padding:15px 6px;border-radius:20px;text-align:center}
+.tile3 b{display:block;font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile3 span{display:block;margin-top:3px;font-size:12.5px;font-weight:700}
+.tile3.ok,.nums .ok{background:color-mix(in srgb,var(--ok) 13%,#fff);color:#0b7a3b}
+.tile3.lt,.nums .lt{background:color-mix(in srgb,var(--warn) 17%,#fff);color:#b54708}
+.tile3.ms,.nums .ms{background:color-mix(in srgb,var(--r) 11%,#fff);color:var(--r)}
+.arow{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--b);border-radius:20px;background:var(--card);box-shadow:var(--sh)}
+.arow .nm{flex:1;min-width:0}
+.arow .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:700}
+.arow .nm small{display:block;font-size:12px;color:var(--m)}
+ button.arow{width:100%;text-align:right;font:inherit}
+.st{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:12px;background:var(--soft);color:var(--m);font-size:12.5px;font-weight:700;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.on{background:color-mix(in srgb,var(--ok) 13%,#fff);color:#0b7a3b}
+.st.late{background:color-mix(in srgb,var(--warn) 17%,#fff);color:#b54708}
+.st.miss{background:color-mix(in srgb,var(--r) 11%,#fff);color:var(--r)}
+.ac{margin-bottom:12px;padding:16px;border:1px solid var(--b);border-radius:22px;background:var(--card);box-shadow:var(--sh)}
+.ac .top{display:flex;align-items:center;gap:14px}
+.ac .nm{flex:1;min-width:0}
+.ac .nm b{display:block;font-size:16px;font-weight:700}
+.ac .nm small{font-size:12.5px;color:var(--m)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.nums>div{padding:10px 4px;border-radius:14px;text-align:center}
+.nums b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.nums span{display:block;font-size:11.5px;font-weight:700}
+.dl2{margin-top:10px;font-size:12.5px;line-height:2;color:var(--m)}
+.dchip{display:inline-block;margin-inline-end:6px;padding:1px 10px;border-radius:8px;font-size:12px;font-weight:700}
+.dchip.lt{background:color-mix(in srgb,var(--warn) 17%,#fff);color:#b54708}
+.dchip.ms{background:color-mix(in srgb,var(--r) 11%,#fff);color:var(--r)}
+.dl2 em{font-style:normal;color:var(--t);font-weight:600}
+
 /* ===== print ===== */
 @media print{
 @page{size:A4;margin:12mm 11mm 14mm;background:#fff}
@@ -293,7 +379,7 @@ body>*:not(#print){display:none!important}
 </header>
 <div id="datebar"><button class="dnav" data-act="dprev" aria-label="روز قبل"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="datebtn" id="dateBtn" data-act="pick" data-t="date"></button><button class="dnav" data-act="dnext" aria-label="روز بعد"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dtoday" data-act="today">امروز</button></div>
 <main id="app"></main>
-<nav id="tabs" aria-label="ناوبری"><div><button data-act="go" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>خانه</button><button data-act="go" data-v="day"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>ثبت فروش</button><button data-act="go" data-v="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>گزارش</button><button data-act="go" data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>تنظیمات</button></div></nav>
+<nav id="tabs" aria-label="ناوبری"><div><button data-act="go" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>خانه</button><button data-act="go" data-v="day"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>ثبت فروش</button><button data-act="go" data-v="att"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M8.5 13l2.3 2.3L15.5 10.5"/></svg>وضعیت</button><button data-act="go" data-v="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>گزارش</button><button data-act="go" data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>تنظیمات</button></div></nav>
 <div id="toast"></div>
 <div id="modal" hidden><div class="box"><h3 id="mt"></h3><div id="mm"></div><textarea id="mta" hidden></textarea><div class="row" id="mb"></div></div></div>
 <div id="print"></div>
@@ -611,7 +697,7 @@ function fmtMoney(el){
 }
 /* ---------- داده ---------- */
 const U='ریال',fr=n=>fa(n)+' '+U;
-const KEY='booths_db_v1',NB=13,APPV='1405-09-18e';
+const KEY='booths_db_v1',NB=13,APPV='1405-09-24b';
 const defDB=()=>({title:'مجموعه غرفه‌ها',booths:Array.from({length:NB},(_,i)=>({id:'b'+(i+1),name:'غرفه '+fa(i+1),owner:''})),sales:{},notes:{}});
 let DB=(()=>{let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.booths)return d}catch(e){}if(raw)try{localStorage.setItem(KEY+'_broken',raw)}catch(e){}return defDB()})();
 function DBfix(){
@@ -622,7 +708,16 @@ function DBfix(){
   DB.booths=D.booths.map((b,i)=>{const o=old[i]||{};return{id:b.id,name:String(o.name==null||o.name===''?b.name:o.name),owner:String(o.owner==null?'':o.owner)}});
   if(!DB.sales||typeof DB.sales!=='object')DB.sales={};
   if(!DB.notes||typeof DB.notes!=='object')DB.notes={};
-  DB.booths.forEach(b=>{if(!DB.sales[b.id]||typeof DB.sales[b.id]!=='object')DB.sales[b.id]={};if(!DB.notes[b.id]||typeof DB.notes[b.id]!=='object')DB.notes[b.id]={}});
+  if(!DB.stamps||typeof DB.stamps!=='object')DB.stamps={};
+  DB.booths.forEach(b=>{if(!DB.sales[b.id]||typeof DB.sales[b.id]!=='object')DB.sales[b.id]={};if(!DB.notes[b.id]||typeof DB.notes[b.id]!=='object')DB.notes[b.id]={};if(!DB.stamps[b.id]||typeof DB.stamps[b.id]!=='object')DB.stamps[b.id]={}});
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(DB.trackFrom||'')){
+    DB.trackFrom=today();
+    DB.booths.forEach(b=>Object.keys(DB.sales[b.id]).forEach(d=>{if(d>=DB.trackFrom&&DB.sales[b.id][d]!=='')DB.stamps[b.id][d]=Date.now()}));
+  }
+  DB.cutH=(+DB.cutH>=1&&+DB.cutH<=72)?+DB.cutH:25;
+  if(!DB.cutV){DB.cutH=25;DB.cutV=1}
+  if(!DB.mark||typeof DB.mark!=='object')DB.mark={};
+  DB.booths.forEach(b=>{if(!DB.mark[b.id]||typeof DB.mark[b.id]!=='object')DB.mark[b.id]={}});
 }
 DBfix();
 function save(){
@@ -631,6 +726,7 @@ function save(){
   try{localStorage.removeItem('tetis_font_css_v2');put();return true}catch(e){}
   setTimeout(()=>toast('ذخیره نشد! حافظه‌ی مرورگر در دسترس نیست؛ همین حالا پشتیبان بگیرید'),50);return false;
 }
+try{if(!JSON.parse(localStorage.getItem(KEY)||'{}').trackFrom)save()}catch(e){}
 const BO=id=>DB.booths.find(b=>b.id===id);
 const ymOf=iso=>{const[y,m]=iso2j(iso);return y*12+m-1};
 const ymLbl=ym=>JM[ym%12]+' '+pd(Math.floor(ym/12));
@@ -644,7 +740,8 @@ const bTot=(id,from,to)=>r2(bRows(id,from,to).reduce((a,r)=>a+r.v,0));
 const allDay=d=>r2(DB.booths.reduce((a,b)=>a+bv(b.id,d),0));
 const allTot=(from,to)=>r2(DB.booths.reduce((a,b)=>a+bTot(b.id,from,to),0));
 const allDone=d=>DB.booths.filter(b=>has(b.id,d)).length;
-const S_={view:'home',date:today(),b:null,ym:ymOf(today())};
+const wkStart=iso=>addDays(iso,-((new Date(iso+'T12:00:00').getDay()+1)%7));
+const S_={view:'home',date:today(),b:null,ym:ymOf(today()),am:'d',wk:wkStart(today()),aym:ymOf(today())};
 function go(v,b){try{if(S_.view!==v||S_.b!==b)history.pushState({v,b},'')}catch(e){}S_.view=v;S_.b=b||null;render();window.scrollTo({top:0,left:0,behavior:'instant'})}
 window.onpopstate=e=>{if(!$('#modal').hidden||!$('#pk').hidden){$('#modal').hidden=true;$('#pk').hidden=true;PK=null;try{history.pushState({v:S_.view,b:S_.b},'')}catch(_){}return}S_.view=(e.state&&e.state.v)||'home';S_.b=(e.state&&e.state.b)||null;render()};
 
@@ -677,36 +774,36 @@ function bars(vals,hi){
   return`<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--brand);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--brand);stop-opacity:0"/></linearGradient></defs>${grid}<path class="ar" d="${d}L${P[n-1][0].toFixed(1)} ${h}L${P[0][0].toFixed(1)} ${h}Z"/><path class="ln" d="${d}"/>${dot}</svg>`;
 }
 function homeHTML(){
-  const d=S_.date,tot=allDay(d),n=allDone(d),ym=ymOf(d),R=ymRng(ym),mt=allTot(R.from,R.to),all=allTot('0000-01-01','9999-12-31'),prev=allDay(addDays(d,-1));
-  const vals=[];for(let i=13;i>=0;i--)vals.push(allDay(addDays(d,-i)));
+  const d=S_.date,tot=allDay(d),ym=ymOf(d),R=ymRng(ym),mt=allTot(R.from,R.to),all=allTot('0000-01-01','9999-12-31'),prev=allDay(addDays(d,-1));
   const dl=(prev>0&&tot>0)?Math.round((tot-prev)/prev*100):null;
-  let h=`<section class="card sumcard"><div class="kpi-l">جمع فروش ${d===today()?'امروز':pdate(d)} — همه‌ی ${fa(NB)} غرفه</div><div class="kpi-n"><span data-count="${tot}">${fa(tot)}</span><small>ریال</small></div>${dl===null?'':`<span class="delta ${dl>=0?'up':'dn'}">${dl>=0?IC.up:IC.dn} ${fa(Math.abs(dl))}٪ نسبت به روز قبل</span>`}${bars(vals,vals.length-1)}<div class="chart-l"><span>${pd(pshort(addDays(d,-13)).slice(5))}</span><span>۱۴ روز اخیر</span><span>${pd(pshort(d).slice(5))}</span></div><div class="stats"><div><span>${ymLbl(ym)}</span><b>${fa(mt)}</b></div><div><span>جمع کل از ابتدا</span><b>${fa(all)}</b></div><div><span>ثبت امروز</span><b>${fa(n)} از ${fa(NB)}</b></div></div></section>`;
+  let h=`<section class="hero"><div class="hl">جمع کل فروش ${d===today()?'امروز':pdate(d)}</div><div class="hn"><span data-count="${tot}">${fa(tot)}</span><small>ریال</small></div><div class="hd">همه‌ی ${fa(NB)} غرفه${d===today()?' · '+pdate(d):''}</div>${dl===null?'':`<span class="delta ${dl>=0?'up':'dn'}">${dl>=0?IC.up:IC.dn} ${fa(Math.abs(dl))}٪ نسبت به روز قبل</span>`}<div class="hs"><div><span>جمع ${ymLbl(ym)}</span><b>${fa(mt)}</b></div><div><span>جمع کل از ابتدا</span><b>${fa(all)}</b></div></div></section>`;
   h+=backupNote();
-  const mx=Math.max(0,...DB.booths.map(b=>bv(b.id,d)));
-  const pc=NB?Math.round(n/NB*100):0;
-  h+=`<section class="card blist"><div class="sec-h"><span>غرفه‌ها</span><small>${fa(n)} از ${fa(NB)} ثبت شده</small></div><div class="pbar"><i style="width:${pc}%"></i></div>`;
-  DB.booths.forEach((b,i)=>{const done=has(b.id,d),v=bv(b.id,d),mt2=r2(bRows(b.id,R.from,R.to).reduce((a,r)=>a+r.v,0)),sp=[];for(let k=6;k>=0;k--)sp.push(bv(b.id,addDays(d,-k)));
-    h+=`<button class="brow${done?' done':''}" data-act="go" data-v="booth" data-b="${b.id}"><span class="no">${IC.shop}<i>${fa(i+1)}</i></span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner)+' · ':''}${mt2>=1e6?'این ماه '+fa(+(mt2/1e6).toFixed(1))+' میلیون':mt2?'این ماه '+fa(mt2):'بدون فروش این ماه'}</small></span>${sp.some(x=>x>0)?spark(sp):''}<span class="vl">${done?`<b>${fa(v)}</b>${mx?`<span class="sh"><i style="width:${Math.round(v/mx*100)}%"></i></span>`:''}`:'<span class="bd">ثبت نشده</span>'}</span>${IC.chev}</button>`});
-  h+=`</section><div class="acts"><button class="btn" data-act="go" data-v="day">${IC.edit}ثبت فروش همه</button><button class="btn ghost" data-act="go" data-v="report">${IC.chart}گزارش ماهانه</button></div><div class="vers">نسخه ${APPV}</div>`;
+  h+=`<div class="sec-h"><span>غرفه‌ها</span></div><div class="bl">`;
+  DB.booths.forEach((b,i)=>{
+    const v=bv(b.id,d),hv=has(b.id,d),mt2=bTot(b.id,R.from,R.to);
+    h+=`<button class="bp" data-act="go" data-v="booth" data-b="${b.id}"><span class="tile">${fa(i+1)}</span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner)+' · ':''}${mt2>=1e6?'این ماه '+fa(+(mt2/1e6).toFixed(1))+' میلیون':mt2?'این ماه '+fa(mt2):'بدون فروش این ماه'}</small></span><span class="amt${hv&&v?'':' nil'}"><b>${hv?fa(v):'—'}</b><small>ریال</small></span>${IC.chev}</button>`;
+  });
+  h+=`</div><div class="acts"><button class="btn" data-act="go" data-v="day">${IC.edit}ثبت فروش همه</button><button class="btn ghost" data-act="go" data-v="report">${IC.chart}گزارش ماهانه</button></div><div class="vers">نسخه ${APPV}</div>`;
   return h;
 }
 function boothHTML(){
   const b=BO(S_.b);if(!b)return`<div class="empty">غرفه پیدا نشد</div>`;
-  const d=S_.date,ym=ymOf(d),R=ymRng(ym),rows=bRows(b.id,R.from,R.to),tot=r2(rows.reduce((a,r)=>a+r.v,0)),cur=has(b.id,d)?DB.sales[b.id][d]:'',nt=(DB.notes[b.id]||{})[d]||'',bi=DB.booths.indexOf(b);
+  const d=S_.date,ym=ymOf(d),R=ymRng(ym),rows=bRows(b.id,R.from,R.to),tot=r2(rows.reduce((a,r)=>a+r.v,0)),cur=(has(b.id,d)&&!isAuto(b.id,d))?DB.sales[b.id][d]:'',nt=(DB.notes[b.id]||{})[d]||'',bi=DB.booths.indexOf(b);
   const best=rows.reduce((m,r)=>r.v>m.v?r:m,{v:0,d:''});
-  const dv=[];for(let x=R.from;x<=R.to;x=addDays(x,1))dv.push(bv(b.id,x));
-  let h=`<section class="card bhead"><span class="no lg">${IC.shop}<i>${fa(bi+1)}</i></span><div class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner):'مالک ثبت نشده (از تنظیمات)'}</small></div><span class="bd ${cur!==''?'ok':''}">${cur!==''?'ثبت شد':'ثبت نشده'}</span></section>`;
-  h+=`<section class="card"><h3>فروش ${pdate(d)}</h3><label for="d_amt">مبلغ فروش این روز (ریال)</label><input type="text" id="d_amt" inputmode="decimal" autocomplete="off" value="${esc(cur?(/[۰-۹]/.test(cur)?cur:String(cur).replace(/\B(?=(\d{3})+(?!\d))/g,',')):'')}"><label for="s_note">توضیحات (اختیاری)</label><input type="text" id="s_note" autocomplete="off" value="${esc(nt)}"><div class="row"><button class="btn" data-act="bsave">${cur!==''?'ذخیره تغییر':'ثبت فروش'}</button>${cur!==''?'<button class="btn ghost" data-act="bclear">حذف ثبت این روز</button>':''}</div></section>`;
-  h+=`<section class="card sumcard"><div class="kpi-l">جمع فروش ${ymLbl(ym)}</div><div class="kpi-n">${fa(tot)}<small>ریال</small></div>${bars(dv,iso2j(d)[2]-1)}<div class="chart-l"><span>${pd(pshort(R.from).slice(5))}</span><span>روزهای ماه</span><span>${pd(pshort(R.to).slice(5))}</span></div><div class="stats"><div><span>روز ثبت‌شده</span><b>${fa(rows.length)}</b></div><div><span>میانگین هر روز</span><b>${fa(rows.length?r2(tot/rows.length):0)}</b></div><div><span>بهترین روز</span><b>${best.v?fa(best.v):'—'}</b></div></div><div class="row"><button class="btn ghost" data-act="bpdf" data-id="${b.id}" data-ym="${ym}">PDF ماهانه این غرفه</button></div></section>`;
-  h+=`<section class="card"><h3>روزهای ثبت‌شده (برای ویرایش بزنید)</h3>`+(rows.length?rows.slice().reverse().map(r=>`<button class="drow" data-act="setd" data-d="${r.d}"><span>${pdate(r.d)}<em class="ed">ویرایش</em>${r.n?`<small>${esc(r.n)}</small>`:''}</span><b>${fr(r.v)}</b></button>`).join(''):`<div class="empty">در این ماه فروشی ثبت نشده</div>`)+`</section>`;
+  let h=`<div class="bp static"><span class="tile">${fa(bi+1)}</span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner):'مالک برند را از تنظیمات بنویسید'}</small></span></div>`;
+  h+=`<section class="hero"><div class="hl">جمع کل فروش ${ymLbl(ym)}</div><div class="hn">${fa(tot)}<small>ریال</small></div><div class="hs c3"><div><span>تعداد روز</span><b>${fa(rows.length)}</b></div><div><span>میانگین هر روز</span><b>${fa(rows.length?r2(tot/rows.length):0)}</b></div><div><span>بهترین روز</span><b>${best.v?fa(best.v):'—'}</b></div></div><div class="row" style="margin-top:14px"><button class="btn wht" data-act="bpdf" data-id="${b.id}" data-ym="${ym}">PDF ماهانه این غرفه</button></div></section>`;
+  h+=`<section class="card"><h3>فروش ${pdate(d)}</h3><label for="d_amt">مبلغ فروش این روز (ریال)</label><input type="text" id="d_amt" inputmode="decimal" autocomplete="off" value="${esc(cur?(/[۰-۹]/.test(cur)?cur:String(cur).replace(/\B(?=(\d{3})+(?!\d))/g,',')):'')}"><label for="s_note">توضیحات (اختیاری)</label><input type="text" id="s_note" autocomplete="off" value="${esc(nt)}"><div class="row"><button class="btn" data-act="bsave">${cur!==''?'ذخیره تغییر':'ثبت فروش'}</button>${cur!==''?'<button class="btn ghost" data-act="bclear">حذف فروش این روز</button>':''}</div></section>`;
+  h+=`<section class="card"><h3>روزهای فروش (برای ویرایش بزنید)</h3>`+(rows.length?rows.slice().reverse().map(r=>`<button class="drow" data-act="setd" data-d="${r.d}"><span>${pdate(r.d)}<em class="ed">ویرایش</em>${r.n?`<small>${esc(r.n)}</small>`:''}</span><b>${fr(r.v)}</b></button>`).join(''):`<div class="empty">در این ماه فروشی ثبت نشده</div>`)+`</section>`;
   return h;
 }
 function dayHTML(){
-  const d=S_.date,n=DB.booths.length,done=allDone(d),pc=n?Math.round(done/n*100):0;
-  let h=`<section class="card blist"><div class="sec-h"><span>پنل ثبت فروش</span><small>${fa(done)} از ${fa(n)} ثبت شده</small></div><div class="pbar"><i style="width:${pc}%"></i></div>`;
-  DB.booths.forEach((b,i)=>{const c=has(b.id,d)?DB.sales[b.id][d]:'',nt=(DB.notes[b.id]||{})[d]||'';
-    h+=`<div class="erow"><div class="ehead"><span class="no">${IC.shop}<i>${fa(i+1)}</i></span><div class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner):'مالک ثبت نشده'}</small></div><span class="bd ${c!==''?'ok':''}">${c!==''?'ثبت شد':'ثبت نشده'}</span></div><div class="efld"><input type="text" id="d_${b.id}" inputmode="decimal" autocomplete="off" placeholder="مبلغ فروش (ریال)" aria-label="فروش ${esc(b.name)}" value="${esc(c!==''?String(c).replace(/\B(?=(\d{3})+(?!\d))/g,','):'')}"><button class="chip" data-act="zero" data-id="${b.id}" aria-label="صفر">۰</button></div><input type="text" class="nt" id="n_${b.id}" autocomplete="off" placeholder="توضیحات (اختیاری)" value="${esc(nt)}"></div>`});
-  h+=`</section><section class="card"><div class="sum big" style="margin-top:0;padding-top:0;border-top:0"><span>جمع کل ${pdate(d)}</span><span id="daytot">${fr(allDay(d))}</span></div><div class="hint">برای غرفه‌ای که فروش نداشته ۰ بزنید. روزهای گذشته‌ای که ثبت نشوند خودکار ۰ می‌شوند.</div><div class="row"><button class="btn" data-act="dsave">ذخیره‌ی همه</button><button class="btn ghost" data-act="dzero">۰ برای خالی‌ها</button></div><div class="row"><button class="btn ghost" data-act="dpdf">PDF روزانه</button></div></section>`;
+  const d=S_.date;
+  let h=`<section class="hero"><div class="hl">جمع کل ${pdate(d)}</div><div class="hn"><span id="daytot">${fa(allDay(d))}</span><small>ریال</small></div></section><div class="sec-h"><span>پنل ثبت فروش</span></div>`;
+  DB.booths.forEach((b,i)=>{
+    const c=(has(b.id,d)&&!isAuto(b.id,d))?DB.sales[b.id][d]:'',nt=(DB.notes[b.id]||{})[d]||'';
+    h+=`<div class="ep"><div class="ehead"><span class="tile">${fa(i+1)}</span><div class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner):'مالک برند ثبت نشده'}</small></div></div><div class="efld"><input type="text" id="d_${b.id}" inputmode="decimal" autocomplete="off" placeholder="مبلغ فروش (ریال)" aria-label="فروش ${esc(b.name)}" value="${esc(c!==''?String(c).replace(/\B(?=(\d{3})+(?!\d))/g,','):'')}"><button class="chip" data-act="zero" data-id="${b.id}" aria-label="صفر">۰</button></div><input type="text" class="nt" id="n_${b.id}" autocomplete="off" placeholder="توضیحات (اختیاری)" value="${esc(nt)}"></div>`;
+  });
+  h+=`<section class="card"><div class="hint" style="margin:0 0 4px">برای غرفه‌ای که فروش نداشته ۰ بزنید. غرفه‌ای که چیزی برایش وارد نشود، در صفحه‌ی «وضعیت» گزارش‌نداده حساب می‌شود.</div><div class="row"><button class="btn" data-act="dsave">ذخیره‌ی همه</button><button class="btn ghost" data-act="dzero">۰ برای خالی‌ها</button></div><div class="row"><button class="btn ghost" data-act="dpdf">PDF روزانه</button></div></section>`;
   return h;
 }
 function monthSummary(ym){
@@ -715,11 +812,118 @@ function monthSummary(ym){
 }
 function reportHTML(){
   const ym=S_.ym,R=ymRng(ym),M=monthSummary(ym),grand=r2(M.reduce((a,x)=>a+x.tot,0)),mx=Math.max(0,...M.map(x=>x.tot));
-  let h=`<section class="card"><div class="mnav"><button class="dnav" data-act="mprev" aria-label="ماه قبل"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>${ymLbl(ym)}</b><button class="dnav" data-act="mnext" aria-label="ماه بعد"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="sum big"><span>جمع ${fa(NB)} غرفه</span><span>${fr(grand)}</span></div></section><section class="card"><h3>خروجی PDF</h3><div class="pdfs"><button class="btn" data-act="dpdf"><span>PDF روزانه<small>${pdate(S_.date)}</small></span></button><button class="btn" data-act="mpdf"><span>PDF ماهانه<small>${ymLbl(ym)} · خلاصه و هر غرفه جدا</small></span></button><button class="btn ghost" data-act="fpdf"><span>PDF کامل<small>روزانه و ماهانه و جمع کل در یک فایل</small></span></button></div></section>`;
-  h+=`<section class="card"><h3>به تفکیک غرفه</h3>`+M.map(x=>`<div class="rrow"><div class="rtop"><div><b>${esc(x.b.name)}</b><small>${x.b.owner?esc(x.b.owner)+' · ':''}${fa(x.days)} روز ثبت‌شده</small></div><div class="rr2"><b>${fr(x.tot)}</b><button class="chip" data-act="bpdf" data-id="${x.b.id}" data-ym="${ym}">PDF</button></div></div><div class="bar"><i style="width:${mx?Math.round(x.tot/mx*100):0}%"></i></div></div>`).join('')+`<div class="sum big"><span>جمع کل</span><span>${fr(grand)}</span></div></section>`;
+  let h=`<section class="card"><div class="mnav"><button class="dnav" data-act="mprev" aria-label="ماه قبل"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>${ymLbl(ym)}</b><button class="dnav" data-act="mnext" aria-label="ماه بعد"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div></section><section class="hero"><div class="hl">جمع کل ${ymLbl(ym)} — ${fa(NB)} غرفه</div><div class="hn">${fa(grand)}<small>ریال</small></div></section><section class="card"><h3>خروجی PDF</h3><div class="pdfs"><button class="btn" data-act="dpdf"><span>PDF روزانه<small>${pdate(S_.date)}</small></span></button><button class="btn" data-act="mpdf"><span>PDF ماهانه<small>${ymLbl(ym)} · خلاصه و هر غرفه جدا</small></span></button><button class="btn ghost" data-act="fpdf"><span>PDF کامل<small>روزانه و ماهانه و جمع کل در یک فایل</small></span></button></div></section>`;
+  h+=`<div class="sec-h"><span>به تفکیک غرفه</span></div><div class="bl">`+M.map((x,i)=>`<div class="bp static" style="margin:0"><span class="tile">${fa(i+1)}</span><span class="nm"><b>${esc(x.b.name)}</b><small>${x.b.owner?esc(x.b.owner)+' · ':''}${fa(x.days)} روز</small></span><span class="amt"><b>${fa(x.tot)}</b><small>ریال</small></span><button class="chip" data-act="bpdf" data-id="${x.b.id}" data-ym="${ym}">PDF</button></div>`).join('')+`</div>`;
   const days=[];for(let d=R.from;d<=R.to;d=addDays(d,1)){const t=allDay(d);if(allDone(d))days.push({d,t,n:allDone(d)})}
   h+=`<section class="card"><h3>جمع روزانه‌ی همه‌ی غرفه‌ها</h3>`+(days.length?days.map(x=>`<button class="drow" data-act="setd" data-go="day" data-d="${x.d}"><span>${pdate(x.d)}<em class="ed">ویرایش</em><small>${fa(x.n)} غرفه ثبت شده</small></span><b>${fr(x.t)}</b></button>`).join(''):`<div class="empty">در این ماه فروشی ثبت نشده</div>`)+`</section>`;
   return h;
+}
+/* ---------- وضعیت گزارش‌دهی غرفه‌ها ---------- */
+const dayStart=d=>{const p=d.split('-').map(Number);return new Date(p[0],p[1]-1,p[2],0,0,0).getTime()};
+const deadline=d=>dayStart(d)+(DB.cutH||25)*36e5;
+const isoOf=ms=>{const x=new Date(ms);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const tmOf=ms=>{const x=new Date(ms);return pd(pad(x.getHours())+':'+pad(x.getMinutes()))};
+const WDN=iso=>WD[new Date(iso+'T12:00:00').getDay()];
+const pj=iso=>{const j=iso2j(iso);return pd(j[2])+' '+JM[j[1]-1]};
+/* مقدار صفرِ خودکار (بدون زمان ثبت) یعنی غرفه گزارش نداده */
+const isAuto=(id,d)=>has(id,d)&&!(DB.stamps[id]||{})[d]&&d>=DB.trackFrom;
+function stampSet(id,d){if(DB.mark[id])delete DB.mark[id][d];if(!DB.stamps[id])DB.stamps[id]={};if(!DB.stamps[id][d])DB.stamps[id][d]=Date.now()}
+function stampDel(id,d){if(DB.stamps[id])delete DB.stamps[id][d]}
+/* on = به‌موقع · late = دیر · miss = گزارش نداده · pend = هنوز مهلت دارد · na = قبل از شروع آمارگیری */
+function rstat(id,d){
+  const st=(DB.stamps[id]||{})[d];
+  if(st)return{k:st<deadline(d)?'on':'late',t:st};
+  if((DB.mark[id]||{})[d]==='miss')return{k:'miss',man:1};
+  if(d<DB.trackFrom)return{k:'na'};
+  return{k:Date.now()<deadline(d)?'pend':'miss'};
+}
+const stTxt=s=>s.k==='on'?'به‌موقع':s.k==='late'?'دیر':s.k==='miss'?'گزارش نداده':s.k==='pend'?'در انتظار':'—';
+const stWhen=(s,d)=>!s.t?'':(isoOf(s.t)===d?'ساعت '+tmOf(s.t):pd(pshort(isoOf(s.t)).slice(5))+' ساعت '+tmOf(s.t));
+function rangeStat(from,to){
+  const t=today(),last=t<to?t:to,first=from;
+  return DB.booths.map(b=>{
+    const r={b,on:0,late:0,miss:0,ld:[],md:[]};
+    for(let d=first;d<=last;d=addDays(d,1)){
+      const s=rstat(b.id,d);
+      if(s.k==='on')r.on++;else if(s.k==='late'){r.late++;r.ld.push(d)}else if(s.k==='miss'){r.miss++;r.md.push(d)}
+    }
+    return r;
+  });
+}
+function attRange(m){
+  if(m==='w'){const f=S_.wk,t=addDays(f,6);return{m,from:f,to:t,lbl:pj(f)+' تا '+pj(t)+' '+pd(iso2j(t)[0]),p:'هفته: از '+pd(pshort(f))+' تا '+pd(pshort(t)),nav:['wprev','wnext'],name:'week-'+f}}
+  const R=ymRng(S_.aym);
+  return{m,from:R.from,to:R.to,lbl:ymLbl(S_.aym),p:pPeriod(S_.aym),nav:['amprev','amnext'],name:'month-'+fdate(S_.aym)};
+}
+const dTxt=(d,m)=>m==='w'?WDN(d)+' '+pd(iso2j(d)[2]):pd(iso2j(d)[2]);
+const tiles3=(a,b,c)=>`<div class="tiles"><div class="tile3 ok"><b>${fa(a)}</b><span>به‌موقع</span></div><div class="tile3 lt"><b>${fa(b)}</b><span>دیر</span></div><div class="tile3 ms"><b>${fa(c)}</b><span>گزارش نداده</span></div></div>`;
+function attDayHTML(){
+  const d=S_.date,L=DB.booths.map(b=>({b,s:rstat(b.id,d)})),c=k=>L.filter(x=>x.s.k===k).length;
+  let h=tiles3(c('on'),c('late'),c('miss'));
+  if(d<DB.trackFrom)h+=`<section class="card warnbox">آمارگیری گزارش‌دهی از ${pdate(DB.trackFrom)} شروع شده و برای این روز زمان گزارش ذخیره نشده است.</section>`;
+  else if(c('pend'))h+=`<div class="hint" style="margin:-4px 4px 12px">${fa(c('pend'))} غرفه هنوز تا پایان مهلت وقت دارند.</div>`;
+  h+=`<div class="bl">`+L.map((x,i)=>`<button class="arow" data-act="stedit" data-id="${x.b.id}" data-d="${d}"><span class="tile">${fa(i+1)}</span><span class="nm"><b>${esc(x.b.name)}</b><small>${x.s.t?stWhen(x.s,d):(x.s.man?'ثبت دستی':(x.b.owner?esc(x.b.owner):'&nbsp;'))}</small></span><span class="st ${x.s.k}">${stTxt(x.s)}</span>${IC.chev}</button>`).join('')+`</div>`;
+  h+=`<div class="hint" style="margin:0 4px 12px">برای ثبت یا اصلاح دستی، روی هر غرفه بزنید. ثبت فروش هم خودکار ساعت گزارش را ذخیره می‌کند.</div><div class="row"><button class="btn" data-act="apdf">PDF وضعیت روزانه</button></div>`;
+  return h;
+}
+function attRangeHTML(m){
+  const A=attRange(m),R=rangeStat(A.from,A.to),sm=k=>R.reduce((a,x)=>a+x[k],0);
+  const c1='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',c2='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+  let h=`<section class="card"><div class="mnav"><button class="dnav" data-act="${A.nav[0]}" aria-label="قبلی">${c1}</button><b>${A.lbl}</b><button class="dnav" data-act="${A.nav[1]}" aria-label="بعدی">${c2}</button></div><div class="hint" style="margin:0">${m==='w'?'هفته از شنبه شروع می‌شود. ':''}فقط روزهایی که مهلت گزارششان تمام شده حساب می‌شود.</div></section>`;
+  if(A.to<DB.trackFrom)h+=`<section class="card warnbox">آمارگیری گزارش‌دهی از ${pdate(DB.trackFrom)} شروع شده؛ برای این بازه آماری وجود ندارد.</section>`;
+  h+=tiles3(sm('on'),sm('late'),sm('miss'));
+  R.forEach((x,i)=>{
+    h+=`<div class="ac"><div class="top"><span class="tile">${fa(i+1)}</span><div class="nm"><b>${esc(x.b.name)}</b><small>${x.b.owner?esc(x.b.owner):'&nbsp;'}</small></div></div><div class="nums"><div class="ok"><b>${fa(x.on)}</b><span>به‌موقع</span></div><div class="lt"><b>${fa(x.late)}</b><span>دیر</span></div><div class="ms"><b>${fa(x.miss)}</b><span>نداده</span></div></div>`;
+    if(x.md.length)h+=`<div class="dl2"><span class="dchip ms">گزارش نداده</span><em>${x.md.map(d=>dTxt(d,m)).join('، ')}</em></div>`;
+    if(x.ld.length)h+=`<div class="dl2"><span class="dchip lt">دیر گزارش داده</span><em>${x.ld.map(d=>dTxt(d,m)).join('، ')}</em></div>`;
+    h+=`</div>`;
+  });
+  h+=`<div class="row"><button class="btn" data-act="apdf">PDF وضعیت ${m==='w'?'هفتگی':'ماهانه'}</button></div>`;
+  return h;
+}
+function openStatus(id,d){
+  const b=BO(id),st=(DB.stamps[id]||{})[d],now=new Date(),x=st?new Date(st):now;
+  const hh=(st||d===today())?pad(x.getHours())+':'+pad(x.getMinutes()):'20:00',nx=st&&isoOf(st)!==d;
+  modal(b.name+' — '+pdate(d),{col:true,
+    html:`<div class="hint" style="margin:0 0 4px">ساعتی که غرفه گزارش داد را بنویسید. تا ساعت ${pd(pad((DB.cutH||25)%24))}${DB.cutH>=24?' بامداد روز بعد':''} به‌موقع و بعد از آن دیر حساب می‌شود.</div><label for="mt_t">ساعت گزارش</label><input type="time" id="mt_t" value="${hh}" style="width:100%;padding:11px 12px;border:1px solid var(--b);border-radius:12px;font:inherit;direction:ltr;text-align:center"><label for="mt_n">روز گزارش</label><select id="mt_n"><option value="0">همان روز</option><option value="1"${nx?' selected':''}>روز بعد (بعد از نیمه‌شب)</option></select>`,
+    btns:[{l:'ثبت گزارش با این ساعت',keep:true,f:()=>{
+        const v=$('#mt_t').value;if(!/^\d{1,2}:\d{2}$/.test(v)){toast('ساعت را وارد کنید');return}
+        const[H,M]=v.split(':').map(Number),p=d.split('-').map(Number),ms=new Date(p[0],p[1]-1,p[2]+(+$('#mt_n').value),H,M).getTime();
+        if(ms>Date.now()+6e4){toast('این ساعت هنوز نرسیده است');return}
+        $('#modal').hidden=true;delete DB.mark[id][d];DB.stamps[id][d]=ms;save();render();toast('ثبت شد')}},
+      {l:'گزارش نداده',c:'red',f:()=>{delete DB.stamps[id][d];DB.mark[id][d]='miss';save();render();toast('گزارش‌نداده ثبت شد')}},
+      {l:'پاک کردن (برگشت به حالت خودکار)',c:'ghost',f:()=>{delete DB.stamps[id][d];delete DB.mark[id][d];save();render()}},
+      {l:'بستن',c:'ghost'}]});
+}
+function attHTML(){
+  const m=S_.am;
+  let h=`<div class="seg">${[['d','روزانه'],['w','هفتگی'],['m','ماهانه']].map(x=>`<button data-act="am" data-m="${x[0]}" class="${m===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+  return h+(m==='d'?attDayHTML():attRangeHTML(m));
+}
+const attBanner=(title,sub)=>`<div class="pbanner"><div class="ptt"><h1>${title}</h1><div class="psub">${sub}</div></div><div class="pmeta"><span>تاریخ تهیه</span><b>${pdate(today())}</b></div></div>`;
+function buildAttDayPrint(d){
+  const L=DB.booths.map(b=>({b,s:rstat(b.id,d)})),c=k=>L.filter(x=>x.s.k===k).length;
+  let h=attBanner(pbd(DB.title)+' — وضعیت گزارش‌دهی روزانه',pdate(d));
+  h+=pTbl([['غرفه',0],['مالک برند',0,'24%'],['وضعیت',0,'20%'],['زمان گزارش',0,'26%']],`<tbody>`+L.map(x=>`<tr><td>${pbd(x.b.name)}</td><td>${pbd(x.b.owner||'—')}</td><td class="k">${stTxt(x.s)}</td><td>${x.s.t?pbd(stWhen(x.s,d)):'—'}</td></tr>`).join('')+`<tr class="tot"><td colspan="4">به‌موقع: ${fa(c('on'))} · دیر: ${fa(c('late'))} · گزارش نداده: ${fa(c('miss'))}${c('pend')?' · در انتظار: '+fa(c('pend')):''}</td></tr></tbody>`);
+  return h;
+}
+function buildAttRangePrint(A){
+  const R=rangeStat(A.from,A.to),sm=k=>R.reduce((a,x)=>a+x[k],0),m=A.m;
+  let h=attBanner(pbd(DB.title)+' — وضعیت گزارش‌دهی '+(m==='w'?'هفتگی':'ماهانه'),A.p);
+  h+=`<h2>خلاصه‌ی ${fa(NB)} غرفه</h2>`+pTbl([['غرفه',0],['مالک برند',0,'26%'],['به‌موقع',1,'13%'],['دیر',1,'11%'],['نداده',1,'13%']],`<tbody>`+R.map(x=>`<tr><td>${pbd(x.b.name)}</td><td>${pbd(x.b.owner||'—')}</td><td class="n">${fa(x.on)}</td><td class="n">${fa(x.late)}</td><td class="n k">${fa(x.miss)}</td></tr>`).join('')+`<tr class="tot"><td colspan="2">جمع</td><td class="n">${fa(sm('on'))}</td><td class="n">${fa(sm('late'))}</td><td class="n k">${fa(sm('miss'))}</td></tr></tbody>`);
+  const rows=[];
+  R.forEach(x=>{
+    if(x.md.length)rows.push(`<tr><td>${pbd(x.b.name)}</td><td class="k">گزارش نداده</td><td>${x.md.map(d=>m==='w'?WDN(d)+' '+pD(d):pD(d)).join('، ')}</td></tr>`);
+    if(x.ld.length)rows.push(`<tr><td>${pbd(x.b.name)}</td><td class="k">دیر</td><td>${x.ld.map(d=>m==='w'?WDN(d)+' '+pD(d):pD(d)).join('، ')}</td></tr>`);
+  });
+  if(rows.length)h+=`<h2>روزهای گزارش‌نداده و دیر</h2>`+pTbl([['غرفه',0,'22%'],['وضعیت',0,'18%'],['روزها',0]],`<tbody>`+rows.join('')+`</tbody>`);
+  else if(sm('on'))h+=`<div class="pm">در این بازه همه‌ی غرفه‌ها به‌موقع گزارش داده‌اند.</div>`;
+  else h+=`<div class="pm">برای این بازه آماری ثبت نشده است.</div>`;
+  return h;
+}
+function attPdf(){
+  if(S_.am==='d')return doPdf(buildAttDayPrint(S_.date),'status-day-'+S_.date);
+  const A=attRange(S_.am);doPdf(buildAttRangePrint(A),'status-'+A.name);
 }
 /* ---------- رمز تنظیمات ---------- */
 async function hashPw(p,s){const z=s+'|'+p;try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(z));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}let h=5381;for(let i=0;i<z.length;i++)h=((h<<5)+h+z.charCodeAt(i))|0;return'f'+(h>>>0).toString(16)}
@@ -738,6 +942,7 @@ async function setPw(){const a=$('#s_pw1').value,b=$('#s_pw2').value;
 function pwCard(){return`<section class="card"><h3>رمز تنظیمات</h3><div class="hint" style="margin:0 0 4px">${DB.pw?'تنظیمات قفل است و هر بار برای ورود رمز پرسیده می‌شود. اگر رمز را فراموش کنید راه بازیابی ندارد؛ پشتیبان بگیرید.':'با تعیین رمز، بدون آن کسی نمی‌تواند تنظیمات را باز یا عوض کند.'}</div><label for="s_pw1">${DB.pw?'رمز جدید':'رمز (حداقل ۴ حرف)'}</label><input type="password" id="s_pw1" autocomplete="new-password"><label for="s_pw2">تکرار رمز</label><input type="password" id="s_pw2" autocomplete="new-password"><div class="row"><button class="btn" data-act="pwset">${DB.pw?'تغییر رمز':'تعیین رمز'}</button>${DB.pw?'<button class="btn red" data-act="pwdel">حذف رمز</button>':''}</div></section>`}
 function settingsHTML(){
   let h=`<section class="card"><h3>عنوان برنامه</h3><label for="s_title">عنوان صفحه‌ی اصلی</label><input type="text" id="s_title" autocomplete="off" value="${esc(DB.title)}"></section>`;
+  h+=`<section class="card"><h3>مهلت گزارش‌دهی</h3><div class="hint" style="margin:0 0 4px">اگر غرفه تا این ساعت (از ابتدای همان روز) فروش را وارد کند «به‌موقع» و بعد از آن «دیر» حساب می‌شود. ۲۵ = تا ساعت ۱ بامداد روز بعد (پیش‌فرض)، ۲۴ = تا آخر همان روز، ۲۲ = تا ساعت ۲۲ همان شب.</div><label for="s_cut">مهلت (ساعت)</label><input type="text" id="s_cut" inputmode="numeric" autocomplete="off" value="${DB.cutH}"></section>`;
   h+=`<section class="card"><h3>نام غرفه‌ها و مالک برند</h3><div class="hint" style="margin:0 0 4px">اسم غرفه روی دکمه‌اش و بالای صفحه‌ی غرفه نوشته می‌شود؛ اسم مالک داخل صفحه‌ی غرفه و در PDF می‌آید.</div>`;
   DB.booths.forEach((b,i)=>{h+=`<div class="bset"><b>${fa(i+1)}</b><div><input type="text" id="s_n_${b.id}" placeholder="اسم غرفه" autocomplete="off" value="${esc(b.name)}"><input type="text" id="s_o_${b.id}" placeholder="اسم مالک برند" autocomplete="off" value="${esc(b.owner)}"></div></div>`});
   h+=`<div class="row"><button class="btn" data-act="ssave">ذخیره‌ی تنظیمات</button></div></section>`;
@@ -754,14 +959,14 @@ function backupNote(){
 function render(){
   const v=S_.view,b=v==='booth'?BO(S_.b):null;
   $('#back').style.display=v==='home'?'none':'';
-  $('#ttl').textContent=v==='home'?DB.title:v==='booth'?(b?b.name:'غرفه'):v==='day'?'ثبت فروش همه‌ی غرفه‌ها':v==='report'?'گزارش ماهانه':'تنظیمات';
+  $('#ttl').textContent=v==='home'?DB.title:v==='booth'?(b?b.name:'غرفه'):v==='day'?'ثبت فروش همه‌ی غرفه‌ها':v==='att'?'وضعیت گزارش‌دهی غرفه‌ها':v==='report'?'گزارش ماهانه':'تنظیمات';
   document.title=DB.title;
   $('#dateBtn').textContent=pdate(S_.date);
-  $('#datebar').style.display=(v==='home'||v==='booth'||v==='day'||v==='report')?'':'none';
+  $('#datebar').style.display=(v==='home'||v==='booth'||v==='day'||v==='report'||(v==='att'&&S_.am==='d'))?'':'none';
   const app=$('#app');
   if(v!=='settings')S_.unlocked=false;
   document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='booth'&&t.dataset.v==='home')));
-  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='report'?reportHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
+  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
   if(v==='settings'&&DB.pw&&!S_.unlocked)setTimeout(()=>{const e=$('#pw_in');if(e)e.focus()},350);
   if(S_.last!==v){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');S_.last=v;if(v==='home')countUp();clearTimeout(S_.et);S_.et=setTimeout(()=>app.classList.remove('enter'),1500)}
 }
@@ -829,8 +1034,8 @@ function saveDay(){
     if(!okAmt(v)){toast('مبلغ «'+b.name+'» درست نیست');el.focus();return}
     upd.push([b.id,v])}
   upd.forEach(([id,v])=>{const nel=document.getElementById('n_'+id),nt=nel?nmz(nel.value):'';
-    if(v===null){delete DB.sales[id][S_.date];delete DB.notes[id][S_.date]}
-    else{DB.sales[id][S_.date]=v;if(nt)DB.notes[id][S_.date]=nt;else delete DB.notes[id][S_.date]}});
+    if(v===null){delete DB.sales[id][S_.date];delete DB.notes[id][S_.date];stampDel(id,S_.date)}
+    else{DB.sales[id][S_.date]=v;stampSet(id,S_.date);if(nt)DB.notes[id][S_.date]=nt;else delete DB.notes[id][S_.date]}});
   fillZeros();save();render();toast('ثبت شد')}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw_in'){e.preventDefault();doUnlock()}});
 document.addEventListener('click',e=>{
@@ -845,9 +1050,9 @@ document.addEventListener('click',e=>{
   else if(a==='bsave'){
     const b=BO(S_.b),v=normMoney($('#d_amt').value.trim());
     if(!okAmt(v)){toast('مبلغ فروش را به عدد بنویسید (صفر هم مجاز است)');return}
-    DB.sales[b.id][S_.date]=v;const n=nmz($('#s_note').value);if(n)DB.notes[b.id][S_.date]=n;else delete DB.notes[b.id][S_.date];
+    DB.sales[b.id][S_.date]=v;stampSet(b.id,S_.date);const n=nmz($('#s_note').value);if(n)DB.notes[b.id][S_.date]=n;else delete DB.notes[b.id][S_.date];
     save();render();toast('ثبت شد ')}
-  else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];fillZeros();save();render();toast('حذف شد')})}
+  else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];stampDel(b.id,S_.date);fillZeros();save();render();toast('حذف شد')})}
   else if(a==='dsave')saveDay();
   else if(a==='zero'){const el=document.getElementById('d_'+t.dataset.id);el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}))}
   else if(a==='dzero'){DB.booths.forEach(b=>{const el=document.getElementById('d_'+b.id);if(el&&el.value.trim()==='')el.value='0'});saveDay()}
@@ -857,9 +1062,15 @@ document.addEventListener('click',e=>{
   else if(a==='mnext'){S_.ym++;render()}
   else if(a==='mpdf')monthPdf(S_.ym);
   else if(a==='bpdf')boothPdf(t.dataset.id,+t.dataset.ym);
+  else if(a==='stedit')openStatus(t.dataset.id,t.dataset.d);
+  else if(a==='am'){S_.am=t.dataset.m;render()}
+  else if(a==='wprev'||a==='wnext'){S_.wk=addDays(S_.wk,a==='wnext'?7:-7);render()}
+  else if(a==='amprev'||a==='amnext'){S_.aym+=a==='amnext'?1:-1;render()}
+  else if(a==='apdf')attPdf();
   else if(a==='ssave'){
     const title=nmz($('#s_title').value);if(!title){toast('عنوان را بنویسید');return}
     DB.title=title;
+    {const ch=parseInt(clean($('#s_cut').value),10);DB.cutH=(ch>=1&&ch<=72)?ch:25}
     DB.booths.forEach((b,i)=>{b.name=nmz($('#s_n_'+b.id).value)||('غرفه '+fa(i+1));b.owner=nmz($('#s_o_'+b.id).value)});
     save();render();toast('تنظیمات ذخیره شد ')}
   else if(a==='unlock')doUnlock();
@@ -873,7 +1084,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hid
 document.addEventListener('input',e=>{
   const t=e.target;if(!t||!t.id)return;
   fmtMoney(t);
-  if(/^d_b\d+$/.test(t.id)&&S_.view==='day'){const s=DB.booths.reduce((a,b)=>{const v=normMoney(document.getElementById('d_'+b.id).value.trim());return a+(okAmt(v)?num(v):0)},0);$('#daytot').textContent=fr(r2(s))}
+  if(/^d_b\d+$/.test(t.id)&&S_.view==='day'){const s=DB.booths.reduce((a,b)=>{const v=normMoney(document.getElementById('d_'+b.id).value.trim());return a+(okAmt(v)?num(v):0)},0);$('#daytot').textContent=fa(r2(s))}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function fillZeros(){
