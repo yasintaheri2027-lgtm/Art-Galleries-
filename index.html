@@ -199,8 +199,30 @@ textarea{resize:vertical;min-height:64px}
 #modal .dt{font-size:13px}
 #modal .tw{max-height:55vh;overflow:auto}
 #mb.col .btn{flex:1 1 100%}
+#app .acts{flex-wrap:wrap}
 #mta{height:170px;direction:ltr;font:13px ui-monospace,monospace}
 .pkrow{display:grid;grid-template-columns:1fr 1.6fr 1.15fr;gap:8px}
+.rgh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.rgh .btn{flex:0 0 auto}
+.rgc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center}
+.rgc button{height:40px;border:0;background:none;color:inherit;font:inherit;border-radius:0;padding:0}
+.rgc button.in{background:rgba(70,120,230,.2)}
+.rgc button.end{background:#2f62d9;color:#fff;border-radius:10px}
+.rgc button:disabled{opacity:.3}
+.rgs{margin:10px 0 0;font-size:13px;font-weight:400}
+.minir{display:flex;justify-content:flex-end;margin:6px 0 10px}
+.mini{border:1px solid var(--b);background:var(--card);color:inherit;font:inherit;font-size:12px;border-radius:99px;padding:6px 12px}
+.mini.on{background:#2f62d9;border-color:#2f62d9;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.yrep table{width:100%;border-collapse:collapse;font-size:13px}
+.yrep th,.yrep td{border:1px solid var(--b);padding:5px 8px;text-align:start}
+.yrep h2{font-size:15px;margin:18px 0 6px}
+.yrep .tot{background:rgba(70,120,230,.14)}
+.hb{margin:8px 0;font-size:12px}.hb div{display:flex;justify-content:space-between;gap:8px}
+.hb i{display:block;height:8px;border-radius:4px;background:#2f62d9}
+.vb{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--b)}
+.vb i{flex:1;background:#2f62d9;border-radius:2px 2px 0 0}
+.vbx{display:flex;justify-content:space-between;font-size:11px}
 .pimgs{max-height:42vh;overflow:auto}
 .pimgs img{display:block;width:100%;margin-bottom:8px;border:1px solid var(--b);-webkit-touch-callout:default;user-select:auto}
 #print{display:none}
@@ -730,7 +752,7 @@ function fmtMoney(el){
 }
 /* ---------- داده ---------- */
 const U='ریال',fr=n=>fa(n)+' '+U;
-const KEY='booths_db_v1',NB=13,APPV='1405-09-26b';
+const KEY='booths_db_v1',NB=13,APPV='1405-09-31';
 const defDB=()=>({title:'مجموعه غرفه‌ها',booths:Array.from({length:NB},(_,i)=>({id:'b'+(i+1),name:'غرفه '+fa(i+1),owner:''})),sales:{},notes:{}});
 let DB=(()=>{let raw=null;try{raw=localStorage.getItem(KEY);const d=JSON.parse(raw);if(d&&d.booths)return d}catch(e){}if(raw)try{localStorage.setItem(KEY+'_broken',raw)}catch(e){}return defDB()})();
 function DBfix(){
@@ -755,6 +777,7 @@ function DBfix(){
 DBfix();
 function save(){
   const put=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+  tgQueue();
   try{put();return true}catch(e){}
   try{localStorage.removeItem('tetis_font_css_v2');put();return true}catch(e){}
   setTimeout(()=>toast('ذخیره نشد! حافظه‌ی مرورگر در دسترس نیست؛ همین حالا پشتیبان بگیرید'),50);return false;
@@ -820,7 +843,7 @@ function homeHTML(){
     const v=bv(b.id,d),hv=has(b.id,d),k=rstat(b.id,d).k,ms=missed(b.id,d),mt2=bTot(b.id,R.from,R.to);
     h+=`<button class="bp" data-act="go" data-v="booth" data-b="${b.id}"><span class="tile">${fa(i+1)}<i class="dot ${k}" title="${stTxt({k})}"></i></span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner)+' · ':''}${mt2>=1e6?'این ماه '+fa(+(mt2/1e6).toFixed(1))+' میلیون':mt2?'این ماه '+fa(mt2):'بدون فروش این ماه'}</small></span><span class="amt${hv&&v?'':' nil'}"><b class="${ms?'nr':''}">${ms?'گزارش نداده':hv?fa(v):'—'}</b><small>${ms?'':'ریال'}</small></span>${IC.chev}</button>`;
   });
-  h+=`</div><div class="acts"><button class="btn" data-act="go" data-v="day">${IC.edit}ثبت فروش همه</button><button class="btn ghost" data-act="go" data-v="report">${IC.chart}گزارش ماهانه</button></div><div class="vers">نسخه ${APPV}</div>`;
+  h+=`</div><div class="acts"><button class="btn" data-act="go" data-v="day">${IC.edit}ثبت فروش همه</button><button class="btn ghost" data-act="go" data-v="report">${IC.chart}گزارش ماهانه</button><button class="btn ghost" data-act="go" data-v="year">گزارش یک‌ساله</button><button class="btn ghost" data-act="go" data-v="chart">نمودارها</button></div><div class="vers">نسخه ${APPV}</div>`;
   return h;
 }
 function boothHTML(){
@@ -829,13 +852,13 @@ function boothHTML(){
   const best=rows.reduce((m,r)=>r.v>m.v?r:m,{v:0,d:''});
   let h=`<div class="bp static"><span class="tile">${fa(bi+1)}</span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner):'مالک برند را از تنظیمات بنویسید'}</small></span></div>`;
   h+=`<section class="hero"><div class="hl">جمع کل فروش ${ymLbl(ym)}</div><div class="hn">${fa(tot)}<small>ریال</small></div><div class="hs c3"><div><span>تعداد روز</span><b>${fa(rows.length)}</b></div><div><span>میانگین هر روز</span><b>${fa(rows.length?r2(tot/rows.length):0)}</b></div><div><span>بهترین روز</span><b>${best.v?fa(best.v):'—'}</b></div></div><div class="row" style="margin-top:14px"><button class="btn wht" data-act="bpdf" data-id="${b.id}" data-ym="${ym}">PDF ماهانه این غرفه</button></div></section>`;
-  h+=`<section class="card"><h3>فروش ${pdate(d)}</h3><label for="d_amt">مبلغ فروش این روز (ریال)</label><input type="text" id="d_amt" inputmode="decimal" autocomplete="off" value="${esc(cur?(/[۰-۹]/.test(cur)?cur:String(cur).replace(/\B(?=(\d{3})+(?!\d))/g,',')):'')}"><label for="s_note">توضیحات (اختیاری)</label><input type="text" id="s_note" autocomplete="off" value="${esc(nt)}"><div class="row"><button class="btn" data-act="bsave">${cur!==''?'ذخیره تغییر':'ثبت فروش'}</button>${cur!==''?'<button class="btn ghost" data-act="bclear">حذف فروش این روز</button>':''}</div></section>`;
+  h+=`<section class="card"><h3>فروش ${pdate(d)}</h3><label for="d_amt">مبلغ فروش این روز (ریال)</label><input type="text" id="d_amt" inputmode="decimal" autocomplete="off" value="${esc(cur?(/[۰-۹]/.test(cur)?cur:String(cur).replace(/\B(?=(\d{3})+(?!\d))/g,',')):'')}"><label for="s_note">توضیحات (اختیاری)</label><input type="text" id="s_note" autocomplete="off" value="${esc(nt)}"><div class="row"><button class="btn" data-act="bsave">${cur!==''?'ذخیره تغییر':'ثبت فروش'}</button>${cur!==''?'<button class="btn ghost" data-act="bclear">حذف فروش این روز</button>':''}<button class="mini" style="flex:0 0 auto;margin-inline-start:auto;align-self:center" data-act="range">＋ چند روز</button></div></section>`;
   h+=`<section class="card"><h3>روزهای فروش (برای ویرایش بزنید)</h3>`+(rows.length?rows.slice().reverse().map(r=>`<button class="drow" data-act="setd" data-d="${r.d}"><span>${pdate(r.d)}<em class="ed">ویرایش</em>${r.n?`<small>${esc(r.n)}</small>`:''}</span><b>${fr(r.v)}</b></button>`).join(''):`<div class="empty">در این ماه فروشی ثبت نشده</div>`)+`</section>`;
   return h;
 }
 function dayHTML(){
   const d=S_.date;
-  let h=`<section class="hero"><div class="hl">جمع کل ${pdate(d)}</div><div class="hn"><span id="daytot">${fa(allDay(d))}</span><small>ریال</small></div></section><div class="sec-h"><span>پنل ثبت فروش</span></div>`;
+  let h=`<section class="hero"><div class="hl">جمع کل ${pdate(d)}</div><div class="hn"><span id="daytot">${fa(allDay(d))}</span><small>ریال</small></div></section><div class="minir"><button class="mini" data-act="rangeall">＋ ثبت گزارش چند روز</button></div><div class="sec-h"><span>پنل ثبت فروش</span></div>`;
   const no=DB.booths.filter(b=>!rep(b.id,d));
   if(no.length===DB.booths.length)h+=`<section class="card warnbox">هنوز گزارشی ثبت نشده. اول مشخص کنید کی گزارش داده.</section>`;
   DB.booths.forEach((b,i)=>{
@@ -946,7 +969,7 @@ function openStatus(id,d){
 function attHTML(){
   const m=S_.am;
   let h=`<div class="seg">${[['d','روزانه'],['w','هفتگی'],['m','ماهانه']].map(x=>`<button data-act="am" data-m="${x[0]}" class="${m===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-  return h+(m==='d'?attDayHTML():attRangeHTML(m));
+  return h+'<div class="minir"><button class="mini" data-act="rangeall">＋ ثبت گزارش چند روز</button></div>'+(m==='d'?attDayHTML():attRangeHTML(m));
 }
 const attBanner=(title,sub)=>`<div class="pbanner"><div class="ptt"><h1>${title}</h1><div class="psub">${sub}</div></div><div class="pmeta"><span>تاریخ تهیه</span><b>${pdate(today())}</b></div></div>`;
 function buildAttDayPrint(d){
@@ -975,11 +998,11 @@ function attPdf(){
 }
 /* ---------- رمز تنظیمات ---------- */
 async function hashPw(p,s){const z=s+'|'+p;try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(z));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}let h=5381;for(let i=0;i<z.length;i++)h=((h<<5)+h+z.charCodeAt(i))|0;return'f'+(h>>>0).toString(16)}
-function lockHTML(){return`<section class="card lockc"><div class="lk"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h4>تنظیمات قفل است</h4><p>برای ورود به تنظیمات، رمز را وارد کنید.</p><input type="password" id="pw_in" autocomplete="off" placeholder="رمز عبور"><div class="hint warn" id="pw_msg"></div><div class="row"><button class="btn" data-act="unlock">ورود</button></div></section>`}
+function lockHTML(){return`<section class="card lockc"><div class="lk"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h4>تنظیمات قفل است</h4><p>برای ورود به تنظیمات، رمز را وارد کنید.</p><input type="password" id="pw_in" autocomplete="off" placeholder="رمز عبور"><div class="hint warn" id="pw_msg"></div><div class="row"><button class="btn" data-act="unlock">ورود</button></div>${fpBtn()}</section>`}
 async function doUnlock(){const el=$('#pw_in'),msg=$('#pw_msg');if(!el||!DB.pw)return;const now=Date.now();
   if(S_.lockUntil>now){msg.textContent='لطفاً '+fa(Math.ceil((S_.lockUntil-now)/1000))+' ثانیه صبر کنید';return}
   const h=await hashPw(el.value,DB.pw.s);
-  if(h===DB.pw.h){S_.unlocked=true;S_.fails=0;render();return}
+  if(h===DB.pw.h){S_.unlocked=true;S_.fails=0;S_.vAt=Date.now();render();return}
   S_.fails=(S_.fails||0)+1;el.value='';
   if(S_.fails>=5){S_.lockUntil=Date.now()+30000;S_.fails=0;msg.textContent='چند بار اشتباه زدید؛ ۳۰ ثانیه صبر کنید'}else msg.textContent='رمز درست نیست'}
 async function setPw(){const a=$('#s_pw1').value,b=$('#s_pw2').value;
@@ -987,7 +1010,7 @@ async function setPw(){const a=$('#s_pw1').value,b=$('#s_pw2').value;
   if(a!==b){toast('تکرار رمز با رمز یکی نیست');return}
   const s=Array.from(window.crypto&&crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(8)):Array.from({length:8},()=>Math.random()*256|0)).map(x=>x.toString(16)).join('');
   DB.pw={s,h:await hashPw(a,s)};save();S_.unlocked=true;render();toast('رمز تنظیمات ذخیره شد')}
-function pwCard(){return`<section class="card"><h3>رمز تنظیمات</h3><div class="hint" style="margin:0 0 4px">${DB.pw?'تنظیمات قفل است و هر بار برای ورود رمز پرسیده می‌شود. اگر رمز را فراموش کنید راه بازیابی ندارد؛ پشتیبان بگیرید.':'با تعیین رمز، بدون آن کسی نمی‌تواند تنظیمات را باز یا عوض کند.'}</div><label for="s_pw1">${DB.pw?'رمز جدید':'رمز (حداقل ۴ حرف)'}</label><input type="password" id="s_pw1" autocomplete="new-password"><label for="s_pw2">تکرار رمز</label><input type="password" id="s_pw2" autocomplete="new-password"><div class="row"><button class="btn" data-act="pwset">${DB.pw?'تغییر رمز':'تعیین رمز'}</button>${DB.pw?'<button class="btn red" data-act="pwdel">حذف رمز</button>':''}</div></section>`}
+function pwCard(){return`<section class="card"><h3>رمز تنظیمات</h3><div class="hint" style="margin:0 0 4px">${DB.pw?'تنظیمات قفل است و هر بار برای ورود رمز پرسیده می‌شود. اگر رمز را فراموش کردید، از «رمز را فراموش کرده‌ام» در صفحه‌ی قفل استفاده کنید (کد تلگرام یا کد بازیابی). پیشنهاد: همین حالا کد بازیابی بسازید.':'با تعیین رمز، بدون آن کسی نمی‌تواند تنظیمات را باز یا عوض کند.'}</div><label for="s_pw1">${DB.pw?'رمز جدید':'رمز (حداقل ۴ حرف)'}</label><input type="password" id="s_pw1" autocomplete="new-password"><label for="s_pw2">تکرار رمز</label><input type="password" id="s_pw2" autocomplete="new-password"><div class="row"><button class="btn" data-act="pwset">${DB.pw?'تغییر رمز':'تعیین رمز'}</button>${DB.pw?'<button class="btn red" data-act="pwdel">حذف رمز</button>':''}</div></section>`}
 function settingsHTML(){
   let h=`<section class="card"><h3>عنوان برنامه</h3><label for="s_title">عنوان صفحه‌ی اصلی</label><input type="text" id="s_title" autocomplete="off" value="${esc(DB.title)}"></section>`;
   h+=`<section class="card"><h3>مهلت گزارش‌دهی</h3><div class="hint" style="margin:0 0 4px">اگر غرفه تا این ساعت (از ابتدای همان روز) فروش را وارد کند «به‌موقع» و بعد از آن «دیر» حساب می‌شود. ۲۵ = تا ساعت ۱ بامداد روز بعد (پیش‌فرض)، ۲۴ = تا آخر همان روز، ۲۲ = تا ساعت ۲۲ همان شب.</div><label for="s_cut">مهلت (ساعت)</label><input type="text" id="s_cut" inputmode="numeric" autocomplete="off" value="${DB.cutH}"></section>`;
@@ -1007,14 +1030,14 @@ function backupNote(){
 function render(){
   const v=S_.view,b=v==='booth'?BO(S_.b):null;
   $('#back').style.display=v==='home'?'none':'';
-  $('#ttl').textContent=v==='home'?DB.title:v==='booth'?(b?b.name:'غرفه'):v==='day'?'ثبت فروش همه‌ی غرفه‌ها':v==='att'?'وضعیت گزارش‌دهی غرفه‌ها':v==='report'?'گزارش ماهانه':'تنظیمات';
+  $('#ttl').textContent=v==='home'?DB.title:v==='booth'?(b?b.name:'غرفه'):v==='day'?'ثبت فروش همه‌ی غرفه‌ها':v==='att'?'وضعیت گزارش‌دهی غرفه‌ها':v==='report'?'گزارش ماهانه':v==='year'?'گزارش ۳۶۵ روز گذشته':v==='chart'?'نمودار و مقایسه':'تنظیمات';
   document.title=DB.title;
   $('#dateBtn').textContent=pdate(S_.date);
   $('#datebar').style.display=(v==='home'||v==='booth'||v==='day'||v==='report'||(v==='att'&&S_.am==='d'))?'':'none';
   const app=$('#app');
   if(v!=='settings')S_.unlocked=false;
   document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='booth'&&t.dataset.v==='home')));
-  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
+  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():v==='year'?yearHTML():v==='chart'?chartHTML():(DB.pw&&!S_.unlocked?lockHTML()+forgotHTML():settingsHTML()+fpCard()+recHTML()+tgHTML()+resetHTML());
   if(v==='settings'&&DB.pw&&!S_.unlocked)setTimeout(()=>{const e=$('#pw_in');if(e)e.focus()},350);
   if(S_.last!==v){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');S_.last=v;if(v==='home')countUp();clearTimeout(S_.et);S_.et=setTimeout(()=>app.classList.remove('enter'),1500)}
 }
@@ -1075,6 +1098,153 @@ function importModal(){
 $('#imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f);e.target.value=''});
 /* ---------- رویدادها ---------- */
 const okAmt=v=>v!==''&&hasD(v)&&okNum(v)&&num(v)>=0;
+/* ثبت گزارش چند روز: انتخاب بازه روی تقویم، سپس مبلغ */
+const rangeDays=(a,b)=>{const o=[];for(let d=a;d<=b;d=addDays(d,1))o.push(d);return o};
+function rangeCal(id,ym,a,z){
+  const jy=Math.floor(ym/12),jm=ym%12+1,t=today();
+  const off=(new Date(j2iso(jy,jm,1)+'T12:00:00').getDay()+1)%7;
+  let h='<div class="rgh"><button class="btn ghost" data-m="-1">ماه قبل</button><b>'+ymLbl(ym)+'</b><button class="btn ghost" data-m="1">ماه بعد</button></div><div class="rgc">'+['ش','ی','د','س','چ','پ','ج'].map(w=>'<span>'+w+'</span>').join('')+'<span></span>'.repeat(off);
+  for(let i=1;i<=jdays(jy,jm);i++){const d=j2iso(jy,jm,i),c=d===a||d===z?'end':a&&z&&d>a&&d<z?'in':'';
+    h+='<button type="button" class="'+c+'" data-d="'+d+'"'+(d>t?' disabled':'')+'>'+pd(i)+'</button>'}
+  h+='</div><div class="rgs">'+(!a?'روز اول را بزنید.':!z?'از '+pdate(a)+'؛ حالا روز آخر را بزنید.':'از '+pdate(a)+' تا '+pdate(z)+' ('+fa(rangeDays(a,z).length)+' روز)')+'</div>';
+  modal('انتخاب روزها',{html:'<div id="rg">'+h+'</div>',btns:[
+    {l:'تأیید',keep:true,f:()=>{if(!a){toast('روزها را انتخاب کنید');return}rangeAmount(id,a,z||a)}},
+    {l:'انصراف',c:'ghost'}]});
+  $('#rg').onclick=e=>{const x=e.target.closest('button');if(!x||x.disabled)return;
+    if(x.dataset.m){rangeCal(id,ym+Number(x.dataset.m),a,z);return}
+    const d=x.dataset.d;
+    if(!a||z)rangeCal(id,ym,d,'');else if(d<a)rangeCal(id,ym,d,a);else rangeCal(id,ym,a,d)};
+}
+function rangeAmount(id,a,z){
+  const days=rangeDays(a,z),n=days.length;
+  modal('مبلغ '+fa(n)+' روز',{html:'<div class="hint" style="margin:0 0 8px">از '+pdate(a)+' تا '+pdate(z)+'</div><label for="m_rng">مبلغ (ریال)</label><input type="text" id="m_rng" inputmode="decimal" autocomplete="off"><label for="m_mode">این مبلغ</label><select id="m_mode"><option value="total">جمع کل این روزهاست (تقسیم شود)</option><option value="each">فروش هر روز است</option></select><label for="s_rng">توضیحات (اختیاری)</label><input type="text" id="s_rng" autocomplete="off">',btns:[
+    {l:'ثبت',keep:true,f:()=>{
+      const v=normMoney($('#m_rng').value.trim());
+      if(!okAmt(v)){toast('مبلغ را به عدد بنویسید');return}
+      const total=$('#m_mode').value==='total',note=nmz($('#s_rng').value),x=num(v),base=Math.floor(x/n);
+      const put=()=>{days.forEach((d,i)=>{
+          DB.sales[id][d]=String(!total?x:i<n-1?base:r2(x-base*(n-1)));
+          stampSet(id,d);if(note)DB.notes[id][d]=note});
+        S_.date=z;$('#modal').hidden=true;save();render();toast('ثبت شد')};
+      const old=days.filter(d=>has(id,d)).length;
+      if(old)ask(fa(old)+' روز از این بازه قبلاً ثبت شده. جایگزین شود؟',put);else put()}},
+    {l:'برگشت',c:'ghost',keep:true,f:()=>rangeCal(id,ymOf(a),a,z)}]});
+}
+function rangePick(){modal('کدام غرفه؟',{col:true,btns:DB.booths.map(b=>({l:b.name,c:'ghost',keep:true,f:()=>rangeCal(b.id,ymOf(S_.date),'','')})).concat({l:'انصراف',c:'ghost'})})}
+/* گزارش ۳۶۵ روز گذشته */
+function yearTables(){
+  const to=today(),from=addDays(to,-364),day={};let grand=0;
+  const tbl=(head,rows,label,tot)=>pTbl([['تاریخ',0,'55%'],[head,1,'45%']],'<tbody>'+rows.map(r=>'<tr><td>'+pD(r[0])+'</td><td class="n">'+fa(r[1])+'</td></tr>').join('')+'<tr class="tot"><td><b>'+label+'</b></td><td class="n"><b>'+fa(tot)+'</b></td></tr></tbody>');
+  const parts=DB.booths.map(b=>{const R=bRows(b.id,from,to),tot=r2(R.reduce((a,r)=>a+r.v,0));grand=r2(grand+tot);
+    R.forEach(r=>day[r.d]=r2((day[r.d]||0)+r.v));
+    return '<h2>'+pbd(b.name)+'</h2>'+(R.length?tbl('فروش',R.map(r=>[r.d,r.v]),'جمع غرفه',tot):'<div class="pm">گزارشی ثبت نشده.</div>')});
+  const D=Object.keys(day).sort();
+  return parts.join('')+'<h2>جمع روزانه‌ی همه‌ی غرفه‌ها</h2>'+(D.length?tbl('جمع روز',D.map(d=>[d,day[d]]),'جمع کل',grand):'<div class="pm">گزارشی ثبت نشده.</div>')+'<h2>جمع کل ۳۶۵ روز: '+fa(grand)+' ریال</h2>';
+}
+function yearHTML(){return '<div class="row" style="margin-bottom:12px"><button class="btn" data-act="ypdf">دریافت PDF</button></div><section class="card yrep">'+yearTables()+'</section>'}
+/* نمودارها */
+function hbars(items){const mx=Math.max(1,...items.map(x=>x[1]));return items.map(x=>'<div class="hb"><div><span>'+x[0]+'</span><b>'+fa(x[1])+(x[2]||'')+'</b></div><i style="width:'+(x[1]/mx*100)+'%"></i></div>').join('')}
+function chartHTML(){
+  const b=BO(S_.cb)||DB.booths[0],t=today(),n=S_.cp||30,ym=ymOf(t);
+  const months=Array.from({length:12},(_,i)=>{const m=ym-11+i,R=ymRng(m);return[ymLbl(m),bTot(b.id,R.from,R.to)]});
+  const days=Array.from({length:30},(_,i)=>{const d=addDays(t,i-29);return[d,bv(b.id,d)]}),mx=Math.max(1,...days.map(x=>x[1]));
+  const cmp=DB.booths.map(x=>[esc(x.name),bTot(x.id,addDays(t,1-n),t)]).sort((a,c)=>c[1]-a[1]),all=cmp.reduce((a,x)=>a+x[1],0);
+  let h='<section class="card"><h3>مقایسه‌ی غرفه‌ها</h3><div class="seg">'+[30,90,365].map(k=>'<button data-act="cp" data-n="'+k+'" class="'+(k===n?'on':'')+'">'+fa(k)+' روز</button>').join('')+'</div>';
+  h+=all?hbars(cmp.map(x=>[x[0],x[1],' ('+fa(Math.round(x[1]/all*100))+'٪)'])):'<div class="empty">در این بازه فروشی ثبت نشده</div>';
+  h+='</section><section class="card"><h3>تحلیل فروش هر غرفه</h3><div class="chips">'+DB.booths.map(x=>'<button class="mini'+(x.id===b.id?' on':'')+'" data-act="cb" data-id="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>';
+  h+='<div class="hint">فروش روزانه، ۳۰ روز اخیر (بیشترین: '+fa(Math.max(0,...days.map(x=>x[1])))+')</div><div class="vb">'+days.map(x=>'<i title="'+pdate(x[0])+' : '+fa(x[1])+'" style="height:'+(x[1]/mx*100)+'%"></i>').join('')+'</div><div class="vbx"><span>'+pd(pshort(days[0][0]))+'</span><span>امروز</span></div>';
+  return h+'<div class="hint">فروش ۱۲ ماه اخیر</div>'+hbars(months)+'</section>';
+}
+/* پشتیبان خودکار تلگرام؛ توکن جدا ذخیره می‌شود و داخل فایل پشتیبان نمی‌رود */
+function tgGet(){try{return JSON.parse(localStorage.getItem('booths_tg'))||{}}catch(e){return{}}}
+function tgSet(v){try{localStorage.setItem('booths_tg',JSON.stringify(v))}catch(e){}}
+function tgQueue(){clearTimeout(tgQueue.t);tgQueue.t=setTimeout(()=>tgSend(false),15000)}
+async function tgSend(manual){
+  const c=tgGet();if(!c.token||!c.chat||tgSend.busy)return;
+  const text=JSON.stringify(Object.assign({},DB,{pw:undefined,lastBackup:undefined}));
+  let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))|0;
+  if(!manual&&(h===c.hash||!Object.values(DB.sales).some(x=>Object.keys(x).length)))return;
+  tgSend.busy=true;
+  try{const f=new FormData();f.append('chat_id',c.chat);f.append('caption','پشتیبان '+pdate(today()));
+    f.append('document',new Blob([text],{type:'application/json'}),'booths-backup-'+today()+'.json');
+    const r=await fetch('https://api.telegram.org/bot'+c.token+'/sendDocument',{method:'POST',body:f});
+    if(!r.ok)throw 0;
+    tgSet(Object.assign(tgGet(),{hash:h,at:Date.now()}));DB.lastBackup=Date.now();save();if(manual)toast('پشتیبان به تلگرام رفت')}
+  catch(e){if(manual)toast('ارسال نشد؛ اینترنت، فیلترشکن، توکن و شناسه را بررسی کنید')}
+  tgSend.busy=false;
+}
+window.addEventListener('online',tgQueue);
+document.addEventListener('visibilitychange',()=>{tgSend(false)});
+setTimeout(tgQueue,0);
+function tgHTML(){const c=tgGet();return '<section class="card"><h3>پشتیبان خودکار تلگرام</h3><div class="hint">۱. در BotFather ربات بسازید و توکن را بگیرید. ۲. به ربات خودتان یک پیام بدهید. ۳. شناسه‌ی عددی چت خود را (مثلاً از userinfobot) وارد کنید.</div><label for="tg_token">توکن ربات</label><input type="password" id="tg_token" dir="ltr" autocomplete="off" value="'+esc(c.token||'')+'"><label for="tg_chat">شناسه‌ی چت</label><input type="text" id="tg_chat" dir="ltr" autocomplete="off" value="'+esc(c.chat||'')+'"><div class="row"><button class="btn" data-act="tgsave">ذخیره</button><button class="btn ghost" data-act="tgnow">ارسال الان</button></div><div class="hint">'+(c.at?'آخرین ارسال: '+pdate(isoOf(c.at))+' ساعت '+tmOf(c.at):'هنوز ارسالی انجام نشده')+'</div></section>'}
+/* ریست یک‌باره‌ی داده‌های مالی */
+function resetDone(){try{return !!(DB.resetDone||localStorage.getItem('booths_reset_done'))}catch(e){return !!DB.resetDone}}
+function resetHTML(){return resetDone()?'':'<section class="card"><h3>شروع از صفر</h3><div class="row"><button class="btn red" data-act="reset1">پاک کردن داده‌های مالی (فقط یک بار)</button></div></section>'}
+function resetMoney(){
+  if(resetDone())return;
+  DB.sales={};DB.notes={};DB.stamps={};DB.mark={};DB.quick={};
+  Object.values(DB.cyc||{}).forEach(c=>{c.hist=[]});
+  DB.trackFrom=today();DB.resetDone=true;DBfix();
+  if(!save())return;
+  try{localStorage.setItem('booths_reset_done','1')}catch(e){}
+  render();toast('داده‌های مالی پاک شد');
+}
+/* ---------- اثر انگشت (WebAuthn؛ فقط روی همین گوشی) ---------- */
+function fpOK(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext&&window.crypto&&crypto.getRandomValues)}
+function fpGet(){try{return localStorage.getItem('booths_fp')||''}catch(e){return''}}
+function fpSet(v){try{v?localStorage.setItem('booths_fp',v):localStorage.removeItem('booths_fp')}catch(e){}}
+function b64u(u){return btoa(String.fromCharCode.apply(null,new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function fpReg(){
+  if(!fpOK()){toast('اثر انگشت فقط روی نسخه‌ی https و مرورگر پشتیبان کار می‌کند');return false}
+  try{
+    const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'غرفه‌ها'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'booths',displayName:'غرفه‌ها'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    fpSet(b64u(cr.rawId));return true
+  }catch(e){toast('ثبت اثر انگشت انجام نشد؛ قفل صفحه یا اثر انگشت خود گوشی را فعال کنید');return false}
+}
+async function fpAuth(){
+  const id=fpGet();if(!id||!fpOK())return false;
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(id)}],userVerification:'required',timeout:60000}});return true}
+  catch(e){return false}
+}
+function fpBtn(){if(!fpOK())return'';return '<div class="row">'+(fpGet()?'<button class="btn ghost" data-act="fplogin">ورود با اثر انگشت</button>':'<button class="btn ghost" data-act="fpreg0">ثبت اثر انگشت و ورود</button>')+'</div>'}
+function fpCard(){if(!DB.pw||!fpOK())return'';const has=!!fpGet();
+  return '<section class="card"><h3>اثر انگشت</h3><div class="hint">'+(has?'اثر انگشت فعال است و روی صفحه‌ی قفل می‌توانید با آن وارد شوید. تعویض یا حذف آن (و همچنین تغییر یا حذف رمز) فقط با اثر انگشت یا رمز فعلی ممکن است.':'با ثبت اثر انگشت می‌توانید بدون تایپ رمز وارد تنظیمات شوید.')+'</div><div class="row"><button class="btn ghost" data-act="fpnew">'+(has?'تعویض اثر انگشت':'ثبت اثر انگشت')+'</button>'+(has?'<button class="btn red" data-act="fpdel">حذف</button>':'')+'</div></section>'}
+/* تأیید هویت (رمز فعلی یا اثر انگشت) قبل از کارهای حساس؛ ۳ دقیقه بعد از هر تأیید دوباره نمی‌پرسد */
+function verify(fn){
+  if(!DB.pw||Date.now()-(S_.vAt||0)<180000){fn();return}
+  const btns=[{l:'تأیید رمز',keep:true,f:async()=>{const v=($('#vp')||{}).value||'';
+    if((await hashPw(v,DB.pw.s))===DB.pw.h){S_.vAt=Date.now();$('#modal').hidden=true;fn()}else toast('رمز درست نیست')}}];
+  if(fpGet()&&fpOK())btns.push({l:'تأیید با اثر انگشت',c:'ghost',keep:true,f:async()=>{
+    if(await fpAuth()){S_.vAt=Date.now();$('#modal').hidden=true;fn()}else toast('اثر انگشت تأیید نشد')}});
+  btns.push({l:'انصراف',c:'ghost'});
+  modal('تأیید هویت',{col:true,html:'<label for="vp">رمز فعلی (یا از اثر انگشت استفاده کنید)</label><input type="password" id="vp" autocomplete="off">',btns});
+}
+/* فراموشی رمز: کد تلگرامی یا کد بازیابی */
+function rnd(n){const a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,x=>x%10).join('')}
+function forgotHTML(){return '<div class="minir"><button class="mini" data-act="forgot">رمز را فراموش کرده‌ام</button></div>'}
+function recHTML(){return DB.pw?'<section class="card"><h3>کد بازیابی رمز</h3><div class="hint">اگر رمز را فراموش کنید، با این کد بدون اینترنت وارد می‌شوید.</div><div class="row"><button class="btn ghost" data-act="recnew">'+(DB.rec?'ساخت کد جدید':'ساخت کد بازیابی')+'</button></div></section>':''}
+async function recNew(){const code=rnd(10),salt=rnd(8);DB.rec={s:salt,h:await hashPw(code,salt)};save();render();
+  modal('کد بازیابی',{msg:'این کد را روی کاغذ بنویسید. فقط همین یک بار نشان داده می‌شود: '+code,btns:[{l:'نوشتم'}]})}
+let OTP=null;
+function forgotModal(){
+  const c=tgGet(),tg=!!(c.token&&c.chat);
+  if(!tg&&!DB.rec){modal('بازیابی رمز',{msg:'تلگرام یا کد بازیابی از قبل تنظیم نشده است.',btns:[{l:'بستن'}]});return}
+  const btns=[{l:'تأیید',keep:true,f:async()=>{
+    const v=clean($('#rc').value).trim();let ok=false;
+    if(OTP&&Date.now()<OTP.until&&OTP.tries>0){OTP.tries--;ok=v===OTP.code}
+    if(!ok&&DB.rec&&v.length===10)ok=(await hashPw(v,DB.rec.s))===DB.rec.h;
+    if(!ok){toast('کد درست نیست یا منقضی شده');return}
+    OTP=null;delete DB.pw;delete DB.rec;S_.unlocked=true;$('#modal').hidden=true;save();render();toast('رمز حذف شد؛ رمز جدید بگذارید')}}];
+  if(tg)btns.push({l:'ارسال کد به تلگرام',c:'ghost',keep:true,f:async()=>{
+    if(OTP&&Date.now()-OTP.at<60000){toast('یک دقیقه صبر کنید');return}
+    const code=rnd(6);
+    try{const r=await fetch('https://api.telegram.org/bot'+c.token+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:c.chat,text:'کد بازیابی رمز: '+code})});if(!r.ok)throw 0;
+      OTP={code,at:Date.now(),until:Date.now()+300000,tries:5};toast('کد ارسال شد (۵ دقیقه اعتبار)')}
+    catch(e){toast('ارسال نشد؛ اینترنت و فیلترشکن را بررسی کنید')}}});
+  btns.push({l:'انصراف',c:'ghost'});
+  modal('بازیابی رمز',{col:true,html:'<label for="rc">کد تلگرام یا کد بازیابی</label><input type="text" id="rc" inputmode="numeric" autocomplete="off" dir="ltr">',btns});
+}
 function saveDay(){
   const upd=[];
   for(const b of DB.booths){const el=document.getElementById('d_'+b.id);if(!el)continue;const v=normMoney(el.value.trim());
@@ -1100,6 +1270,18 @@ document.addEventListener('click',e=>{
     if(!okAmt(v)){toast('مبلغ فروش را به عدد بنویسید (صفر هم مجاز است)');return}
     DB.sales[b.id][S_.date]=v;stampSet(b.id,S_.date);const n=nmz($('#s_note').value);if(n)DB.notes[b.id][S_.date]=n;else delete DB.notes[b.id][S_.date];
     save();render();toast('ثبت شد ')}
+  else if(a==='range')rangeCal(S_.b,ymOf(S_.date),'','');
+  else if(a==='rangeall')rangePick();
+  else if(a==='ypdf'){if(!allTot(addDays(today(),-364),today())){toast('فروشی ثبت نشده');return}doPdf(expBanner(pbd(DB.title)+' — گزارش ۳۶۵ روز','از '+pdate(addDays(today(),-364))+' تا '+pdate(today()))+yearTables(),'booths-365-days')}
+  else if(a==='cb'){S_.cb=t.dataset.id;render()}
+  else if(a==='cp'){S_.cp=+t.dataset.n;render()}
+  else if(a==='tgsave'){const token=$('#tg_token').value.trim(),chat=clean($('#tg_chat').value).trim();
+    if((token||chat)&&!(/^\d+:[\w-]+$/.test(token)&&chat)){toast('توکن یا شناسه‌ی چت درست نیست');return}
+    tgSet({token,chat});render();if(token)tgSend(true);else toast('پشتیبان تلگرام خاموش شد')}
+  else if(a==='forgot')forgotModal();
+  else if(a==='recnew')recNew();
+  else if(a==='tgnow')tgSend(true);
+  else if(a==='reset1')modal('پاک کردن داده‌های مالی',{col:true,msg:'همه‌ی فروش‌ها، توضیحات، وضعیت گزارش‌ها و سابقه‌ی تسویه پاک می‌شود. برگشت ندارد و این دکمه فقط یک بار کار می‌کند.',btns:[{l:'اول پشتیبان بگیر',keep:true,f:backupModal},{l:'پاک کن',c:'red',f:resetMoney},{l:'انصراف',c:'ghost'}]});
   else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];stampDel(b.id,S_.date);fillZeros();save();render();toast('حذف شد')})}
   else if(a==='q')quick(t.dataset.id,t.dataset.k);
   else if(a==='dsave')saveDay();
@@ -1124,8 +1306,12 @@ document.addEventListener('click',e=>{
     save();render();toast('تنظیمات ذخیره شد ')}
   else if(a==='unlock')doUnlock();
   else if(a==='install'){if(DEFER){DEFER.prompt();DEFER.userChoice.finally(()=>{DEFER=null;render()})}}
-  else if(a==='pwset')setPw();
-  else if(a==='pwdel')ask('رمز تنظیمات حذف شود؟',()=>{delete DB.pw;save();render();toast('رمز حذف شد')});
+  else if(a==='pwset')verify(setPw);
+  else if(a==='pwdel')verify(()=>ask('رمز تنظیمات حذف شود؟',()=>{delete DB.pw;save();render();toast('رمز حذف شد')}));
+  else if(a==='fplogin')fpAuth().then(ok=>{if(ok){S_.unlocked=true;S_.fails=0;S_.vAt=Date.now();render()}else toast('اثر انگشت تأیید نشد؛ با رمز یا «رمز را فراموش کرده‌ام» وارد شوید')});
+  else if(a==='fpreg0'){if(fpGet()||!DB.pw)return;fpReg().then(ok=>{if(ok){S_.unlocked=true;S_.vAt=Date.now();render();toast('اثر انگشت ثبت شد؛ حالا می‌توانید رمز جدید بگذارید')}})}
+  else if(a==='fpnew')verify(()=>fpReg().then(ok=>{if(ok){S_.vAt=Date.now();render();toast('اثر انگشت ثبت شد')}}));
+  else if(a==='fpdel')verify(()=>ask('اثر انگشت حذف شود؟',()=>{fpSet('');render();toast('اثر انگشت حذف شد')}));
   else if(a==='backup')backupModal();
   else if(a==='import')importModal();
 });
