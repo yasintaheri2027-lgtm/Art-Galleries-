@@ -795,7 +795,12 @@ const has=(id,d)=>rep(id,d)||(raw(id,d)&&!isAuto(id,d));
 const missed=(id,d)=>d<=today()&&!has(id,d)&&rstat(id,d).k==='miss';
 const missDays=(id,from,to)=>{const o=[],t=today();for(let d=from>DB.trackFrom?from:DB.trackFrom;d<=to&&d<=t;d=addDays(d,1))if(missed(id,d))o.push(d);return o};
 const bv=(id,d)=>has(id,d)?r2(num(normMoney(DB.sales[id][d]))):0;
-const bRows=(id,from,to)=>[...new Set([...Object.keys(DB.sales[id]||{}),...Object.keys((DB.stamps||{})[id]||{})])].filter(d=>d>=from&&d<=to&&has(id,d)).sort().map(d=>({d,v:bv(id,d),n:(DB.notes[id]||{})[d]||''}));
+/* فاکتور یک‌جای چند روزه: مبلغ روی روز آخر می‌ماند و روزهای دیگر صفرِ «گزارش‌شده» هستند */
+const spanOf=(id,d)=>{const m=(DB.span||{})[id]||{},p=m[d];if(!p||!has(id,d))return null;const[a,z]=p,q=m[z];
+  return q&&q[0]===a&&q[1]===z&&has(id,z)&&(d===z||DB.sales[id][d]==='0')?{a,z}:null};
+const inSpan=r=>!!r.s&&r.d!==r.s.z;
+const rowDate=(r,f)=>r.s?'از '+f(r.s.a)+' تا '+f(r.s.z):f(r.d);
+const bRows=(id,from,to)=>[...new Set([...Object.keys(DB.sales[id]||{}),...Object.keys((DB.stamps||{})[id]||{})])].filter(d=>d>=from&&d<=to&&has(id,d)).sort().map(d=>({d,v:bv(id,d),n:(DB.notes[id]||{})[d]||'',s:spanOf(id,d)}));
 const bTot=(id,from,to)=>r2(bRows(id,from,to).reduce((a,r)=>a+r.v,0));
 const allDay=d=>r2(DB.booths.reduce((a,b)=>a+bv(b.id,d),0));
 const allTot=(from,to)=>r2(DB.booths.reduce((a,b)=>a+bTot(b.id,from,to),0));
@@ -853,7 +858,7 @@ function boothHTML(){
   let h=`<div class="bp static"><span class="tile">${fa(bi+1)}</span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner):'مالک برند را از تنظیمات بنویسید'}</small></span></div>`;
   h+=`<section class="hero"><div class="hl">جمع کل فروش ${ymLbl(ym)}</div><div class="hn">${fa(tot)}<small>ریال</small></div><div class="hs c3"><div><span>تعداد روز</span><b>${fa(rows.length)}</b></div><div><span>میانگین هر روز</span><b>${fa(rows.length?r2(tot/rows.length):0)}</b></div><div><span>بهترین روز</span><b>${best.v?fa(best.v):'—'}</b></div></div><div class="row" style="margin-top:14px"><button class="btn wht" data-act="bpdf" data-id="${b.id}" data-ym="${ym}">PDF ماهانه این غرفه</button></div></section>`;
   h+=`<section class="card"><h3>فروش ${pdate(d)}</h3><label for="d_amt">مبلغ فروش این روز (ریال)</label><input type="text" id="d_amt" inputmode="decimal" autocomplete="off" value="${esc(cur?(/[۰-۹]/.test(cur)?cur:String(cur).replace(/\B(?=(\d{3})+(?!\d))/g,',')):'')}"><label for="s_note">توضیحات (اختیاری)</label><input type="text" id="s_note" autocomplete="off" value="${esc(nt)}"><div class="row"><button class="btn" data-act="bsave">${cur!==''?'ذخیره تغییر':'ثبت فروش'}</button>${cur!==''?'<button class="btn ghost" data-act="bclear">حذف فروش این روز</button>':''}<button class="mini" style="flex:0 0 auto;margin-inline-start:auto;align-self:center" data-act="range">＋ چند روز</button></div></section>`;
-  h+=`<section class="card"><h3>روزهای فروش (برای ویرایش بزنید)</h3>`+(rows.length?rows.slice().reverse().map(r=>`<button class="drow" data-act="setd" data-d="${r.d}"><span>${pdate(r.d)}<em class="ed">ویرایش</em>${r.n?`<small>${esc(r.n)}</small>`:''}</span><b>${fr(r.v)}</b></button>`).join(''):`<div class="empty">در این ماه فروشی ثبت نشده</div>`)+`</section>`;
+  h+=`<section class="card"><h3>روزهای فروش (برای ویرایش بزنید)</h3>`+(rows.length?rows.filter(r=>!inSpan(r)).reverse().map(r=>`<button class="drow" data-act="setd" data-d="${r.d}"><span>${rowDate(r,pdate)}<em class="ed">ویرایش</em>${r.n?`<small>${esc(r.n)}</small>`:''}</span><b>${fr(r.v)}</b></button>`).join(''):`<div class="empty">در این ماه فروشی ثبت نشده</div>`)+`</section>`;
   return h;
 }
 function dayHTML(){
@@ -1046,7 +1051,7 @@ const pPeriod=ym=>{const R=ymRng(ym);return 'ماه '+ymLbl(ym)+' ('+pd(pshort(R
 function boothPrintTbl(b,ym){
   const R=ymRng(ym),rows=bRows(b.id,R.from,R.to),tot=r2(rows.reduce((a,r)=>a+r.v,0));
   const WDN=iso=>WD[new Date(iso+'T12:00:00').getDay()];
-  return{tot,days:rows.length,html:(rows.length||missDays(b.id,R.from,R.to).length)?pTbl([['تاریخ',0,'22%'],['روز',0,'18%'],['فروش (ریال)',1,'26%'],['توضیحات',0]],`<tbody>`+[...rows,...missDays(b.id,R.from,R.to).map(d=>({d,x:1,n:''}))].sort((p,q)=>p.d<q.d?-1:1).map(r=>`<tr><td>${pD(r.d)}</td><td>${WDN(r.d)}</td><td class="n">${r.x?'گزارش نداده':fa(r.v)}</td><td>${r.n?pbd(r.n):''}</td></tr>`).join('')+`<tr class="tot"><td colspan="2">جمع ماه (${fa(rows.length)} روز)</td><td class="n k">${fa(tot)}</td><td></td></tr></tbody>`):`<div class="pm">در این ماه فروشی ثبت نشده.</div>`};
+  return{tot,days:rows.length,html:(rows.length||missDays(b.id,R.from,R.to).length)?pTbl([['تاریخ',0,'22%'],['روز',0,'18%'],['فروش (ریال)',1,'26%'],['توضیحات',0]],`<tbody>`+[...rows,...missDays(b.id,R.from,R.to).map(d=>({d,x:1,n:''}))].filter(r=>!inSpan(r)).sort((p,q)=>p.d<q.d?-1:1).map(r=>`<tr><td>${rowDate(r,pD)}</td><td>${r.s?'چند روز':WDN(r.d)}</td><td class="n">${r.x?'گزارش نداده':fa(r.v)}</td><td>${r.n?pbd(r.n):''}</td></tr>`).join('')+`<tr class="tot"><td colspan="2">جمع ماه (${fa(rows.length)} روز)</td><td class="n k">${fa(tot)}</td><td></td></tr></tbody>`):`<div class="pm">در این ماه فروشی ثبت نشده.</div>`};
 }
 function buildBoothPrint(id,ym){
   const b=BO(id),T=boothPrintTbl(b,ym);
@@ -1117,13 +1122,15 @@ function rangeCal(id,ym,a,z){
 }
 function rangeAmount(id,a,z){
   const days=rangeDays(a,z),n=days.length;
-  modal('مبلغ '+fa(n)+' روز',{html:'<div class="hint" style="margin:0 0 8px">از '+pdate(a)+' تا '+pdate(z)+'</div><label for="m_rng">مبلغ (ریال)</label><input type="text" id="m_rng" inputmode="decimal" autocomplete="off"><label for="m_mode">این مبلغ</label><select id="m_mode"><option value="total">جمع کل این روزهاست (تقسیم شود)</option><option value="each">فروش هر روز است</option></select><label for="s_rng">توضیحات (اختیاری)</label><input type="text" id="s_rng" autocomplete="off">',btns:[
+  modal('مبلغ '+fa(n)+' روز',{html:'<div class="hint" style="margin:0 0 8px">از '+pdate(a)+' تا '+pdate(z)+'</div><label for="m_rng">مبلغ (ریال)</label><input type="text" id="m_rng" inputmode="decimal" autocomplete="off"><label for="m_mode">این مبلغ</label><select id="m_mode"><option value="total">جمع کل این روزهاست (تقسیم شود)</option><option value="each">فروش هر روز است</option><option value="one">جمع فروش این چند روز (یک فاکتور)</option></select><label for="s_rng">توضیحات (اختیاری)</label><input type="text" id="s_rng" autocomplete="off">',btns:[
     {l:'ثبت',keep:true,f:()=>{
       const v=normMoney($('#m_rng').value.trim());
       if(!okAmt(v)){toast('مبلغ را به عدد بنویسید');return}
-      const total=$('#m_mode').value==='total',note=nmz($('#s_rng').value),x=num(v),base=Math.floor(x/n);
-      const put=()=>{days.forEach((d,i)=>{
-          DB.sales[id][d]=String(!total?x:i<n-1?base:r2(x-base*(n-1)));
+      const mode=$('#m_mode').value,one=mode==='one',total=mode==='total',note=nmz($('#s_rng').value),x=num(v),base=Math.floor(x/n);
+      const put=()=>{if(!DB.span)DB.span={};if(!DB.span[id])DB.span[id]={};
+        days.forEach((d,i)=>{
+          if(one&&n>1)DB.span[id][d]=[a,z];else delete DB.span[id][d];
+          DB.sales[id][d]=String(one?(d===z?x:0):!total?x:i<n-1?base:r2(x-base*(n-1)));
           stampSet(id,d);if(note)DB.notes[id][d]=note});
         S_.date=z;$('#modal').hidden=true;save();render();toast('ثبت شد')};
       const old=days.filter(d=>has(id,d)).length;
@@ -1134,10 +1141,10 @@ function rangePick(){modal('کدام غرفه؟',{col:true,btns:DB.booths.map(b=
 /* گزارش ۳۶۵ روز گذشته */
 function yearTables(){
   const to=today(),from=addDays(to,-364),day={};let grand=0;
-  const tbl=(head,rows,label,tot)=>pTbl([['تاریخ',0,'55%'],[head,1,'45%']],'<tbody>'+rows.map(r=>'<tr><td>'+pD(r[0])+'</td><td class="n">'+fa(r[1])+'</td></tr>').join('')+'<tr class="tot"><td><b>'+label+'</b></td><td class="n"><b>'+fa(tot)+'</b></td></tr></tbody>');
+  const tbl=(head,rows,label,tot)=>pTbl([['تاریخ',0,'55%'],[head,1,'45%']],'<tbody>'+rows.map(r=>'<tr><td>'+rowDate({d:r[0],s:r[2]},pD)+'</td><td class="n">'+fa(r[1])+'</td></tr>').join('')+'<tr class="tot"><td><b>'+label+'</b></td><td class="n"><b>'+fa(tot)+'</b></td></tr></tbody>');
   const parts=DB.booths.map(b=>{const R=bRows(b.id,from,to),tot=r2(R.reduce((a,r)=>a+r.v,0));grand=r2(grand+tot);
     R.forEach(r=>day[r.d]=r2((day[r.d]||0)+r.v));
-    return '<h2>'+pbd(b.name)+'</h2>'+(R.length?tbl('فروش',R.map(r=>[r.d,r.v]),'جمع غرفه',tot):'<div class="pm">گزارشی ثبت نشده.</div>')});
+    return '<h2>'+pbd(b.name)+'</h2>'+(R.length?tbl('فروش',R.filter(r=>!inSpan(r)).map(r=>[r.d,r.v,r.s]),'جمع غرفه',tot):'<div class="pm">گزارشی ثبت نشده.</div>')});
   const D=Object.keys(day).sort();
   return parts.join('')+'<h2>جمع روزانه‌ی همه‌ی غرفه‌ها</h2>'+(D.length?tbl('جمع روز',D.map(d=>[d,day[d]]),'جمع کل',grand):'<div class="pm">گزارشی ثبت نشده.</div>')+'<h2>جمع کل ۳۶۵ روز: '+fa(grand)+' ریال</h2>';
 }
@@ -1182,7 +1189,7 @@ function resetDone(){try{return !!(DB.resetDone||localStorage.getItem('booths_re
 function resetHTML(){return resetDone()?'':'<section class="card"><h3>شروع از صفر</h3><div class="row"><button class="btn red" data-act="reset1">پاک کردن داده‌های مالی (فقط یک بار)</button></div></section>'}
 function resetMoney(){
   if(resetDone())return;
-  DB.sales={};DB.notes={};DB.stamps={};DB.mark={};DB.quick={};
+  DB.sales={};DB.span={};DB.notes={};DB.stamps={};DB.mark={};DB.quick={};
   Object.values(DB.cyc||{}).forEach(c=>{c.hist=[]});
   DB.trackFrom=today();DB.resetDone=true;DBfix();
   if(!save())return;
@@ -1282,7 +1289,7 @@ document.addEventListener('click',e=>{
   else if(a==='recnew')recNew();
   else if(a==='tgnow')tgSend(true);
   else if(a==='reset1')modal('پاک کردن داده‌های مالی',{col:true,msg:'همه‌ی فروش‌ها، توضیحات، وضعیت گزارش‌ها و سابقه‌ی تسویه پاک می‌شود. برگشت ندارد و این دکمه فقط یک بار کار می‌کند.',btns:[{l:'اول پشتیبان بگیر',keep:true,f:backupModal},{l:'پاک کن',c:'red',f:resetMoney},{l:'انصراف',c:'ghost'}]});
-  else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];stampDel(b.id,S_.date);fillZeros();save();render();toast('حذف شد')})}
+  else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];if(DB.span&&DB.span[b.id])delete DB.span[b.id][S_.date];stampDel(b.id,S_.date);fillZeros();save();render();toast('حذف شد')})}
   else if(a==='q')quick(t.dataset.id,t.dataset.k);
   else if(a==='dsave')saveDay();
   else if(a==='zero'){const el=document.getElementById('d_'+t.dataset.id);el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}))}
