@@ -777,6 +777,7 @@ function DBfix(){
 DBfix();
 function save(){
   const put=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+  tgQueue();
   try{put();return true}catch(e){}
   try{localStorage.removeItem('tetis_font_css_v2');put();return true}catch(e){}
   setTimeout(()=>toast('ذخیره نشد! حافظه‌ی مرورگر در دسترس نیست؛ همین حالا پشتیبان بگیرید'),50);return false;
@@ -1036,7 +1037,7 @@ function render(){
   const app=$('#app');
   if(v!=='settings')S_.unlocked=false;
   document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='booth'&&t.dataset.v==='home')));
-  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():v==='year'?yearHTML():v==='chart'?chartHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
+  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():v==='year'?yearHTML():v==='chart'?chartHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML()+tgHTML()+resetHTML());
   if(v==='settings'&&DB.pw&&!S_.unlocked)setTimeout(()=>{const e=$('#pw_in');if(e)e.focus()},350);
   if(S_.last!==v){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');S_.last=v;if(v==='home')countUp();clearTimeout(S_.et);S_.et=setTimeout(()=>app.classList.remove('enter'),1500)}
 }
@@ -1154,6 +1155,40 @@ function chartHTML(){
   h+='<div class="hint">فروش روزانه، ۳۰ روز اخیر (بیشترین: '+fa(Math.max(0,...days.map(x=>x[1])))+')</div><div class="vb">'+days.map(x=>'<i title="'+pdate(x[0])+' : '+fa(x[1])+'" style="height:'+(x[1]/mx*100)+'%"></i>').join('')+'</div><div class="vbx"><span>'+pd(pshort(days[0][0]))+'</span><span>امروز</span></div>';
   return h+'<div class="hint">فروش ۱۲ ماه اخیر</div>'+hbars(months)+'</section>';
 }
+/* پشتیبان خودکار تلگرام؛ توکن جدا ذخیره می‌شود و داخل فایل پشتیبان نمی‌رود */
+function tgGet(){try{return JSON.parse(localStorage.getItem('booths_tg'))||{}}catch(e){return{}}}
+function tgSet(v){try{localStorage.setItem('booths_tg',JSON.stringify(v))}catch(e){}}
+function tgQueue(){clearTimeout(tgQueue.t);tgQueue.t=setTimeout(()=>tgSend(false),15000)}
+async function tgSend(manual){
+  const c=tgGet();if(!c.token||!c.chat||tgSend.busy)return;
+  const text=JSON.stringify(Object.assign({},DB,{pw:undefined,lastBackup:undefined}));
+  let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))|0;
+  if(!manual&&(h===c.hash||!Object.values(DB.sales).some(x=>Object.keys(x).length)))return;
+  tgSend.busy=true;
+  try{const f=new FormData();f.append('chat_id',c.chat);f.append('caption','پشتیبان '+pdate(today()));
+    f.append('document',new Blob([text],{type:'application/json'}),'booths-backup-'+today()+'.json');
+    const r=await fetch('https://api.telegram.org/bot'+c.token+'/sendDocument',{method:'POST',body:f});
+    if(!r.ok)throw 0;
+    tgSet(Object.assign(tgGet(),{hash:h,at:Date.now()}));DB.lastBackup=Date.now();save();if(manual)toast('پشتیبان به تلگرام رفت')}
+  catch(e){if(manual)toast('ارسال نشد؛ اینترنت، فیلترشکن، توکن و شناسه را بررسی کنید')}
+  tgSend.busy=false;
+}
+window.addEventListener('online',tgQueue);
+document.addEventListener('visibilitychange',()=>{tgSend(false)});
+setTimeout(tgQueue,0);
+function tgHTML(){const c=tgGet();return '<section class="card"><h3>پشتیبان خودکار تلگرام</h3><div class="hint">۱. در BotFather ربات بسازید و توکن را بگیرید. ۲. به ربات خودتان یک پیام بدهید. ۳. شناسه‌ی عددی چت خود را (مثلاً از userinfobot) وارد کنید.</div><label for="tg_token">توکن ربات</label><input type="password" id="tg_token" dir="ltr" autocomplete="off" value="'+esc(c.token||'')+'"><label for="tg_chat">شناسه‌ی چت</label><input type="text" id="tg_chat" dir="ltr" autocomplete="off" value="'+esc(c.chat||'')+'"><div class="row"><button class="btn" data-act="tgsave">ذخیره</button><button class="btn ghost" data-act="tgnow">ارسال الان</button></div><div class="hint">'+(c.at?'آخرین ارسال: '+pdate(isoOf(c.at))+' ساعت '+tmOf(c.at):'هنوز ارسالی انجام نشده')+'</div></section>'}
+/* ریست یک‌باره‌ی داده‌های مالی */
+function resetDone(){try{return !!(DB.resetDone||localStorage.getItem('booths_reset_done'))}catch(e){return !!DB.resetDone}}
+function resetHTML(){return resetDone()?'':'<section class="card"><h3>شروع از صفر</h3><div class="row"><button class="btn red" data-act="reset1">پاک کردن داده‌های مالی (فقط یک بار)</button></div></section>'}
+function resetMoney(){
+  if(resetDone())return;
+  DB.sales={};DB.notes={};DB.stamps={};DB.mark={};DB.quick={};
+  Object.values(DB.cyc||{}).forEach(c=>{c.hist=[]});
+  DB.trackFrom=today();DB.resetDone=true;DBfix();
+  if(!save())return;
+  try{localStorage.setItem('booths_reset_done','1')}catch(e){}
+  render();toast('داده‌های مالی پاک شد');
+}
 function saveDay(){
   const upd=[];
   for(const b of DB.booths){const el=document.getElementById('d_'+b.id);if(!el)continue;const v=normMoney(el.value.trim());
@@ -1184,6 +1219,11 @@ document.addEventListener('click',e=>{
   else if(a==='ypdf'){if(!allTot(addDays(today(),-364),today())){toast('فروشی ثبت نشده');return}doPdf(expBanner(pbd(DB.title)+' — گزارش ۳۶۵ روز','از '+pdate(addDays(today(),-364))+' تا '+pdate(today()))+yearTables(),'booths-365-days')}
   else if(a==='cb'){S_.cb=t.dataset.id;render()}
   else if(a==='cp'){S_.cp=+t.dataset.n;render()}
+  else if(a==='tgsave'){const token=$('#tg_token').value.trim(),chat=clean($('#tg_chat').value).trim();
+    if((token||chat)&&!(/^\d+:[\w-]+$/.test(token)&&chat)){toast('توکن یا شناسه‌ی چت درست نیست');return}
+    tgSet({token,chat});render();if(token)tgSend(true);else toast('پشتیبان تلگرام خاموش شد')}
+  else if(a==='tgnow')tgSend(true);
+  else if(a==='reset1')modal('پاک کردن داده‌های مالی',{col:true,msg:'همه‌ی فروش‌ها، توضیحات، وضعیت گزارش‌ها و سابقه‌ی تسویه پاک می‌شود. برگشت ندارد و این دکمه فقط یک بار کار می‌کند.',btns:[{l:'اول پشتیبان بگیر',keep:true,f:backupModal},{l:'پاک کن',c:'red',f:resetMoney},{l:'انصراف',c:'ghost'}]});
   else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];stampDel(b.id,S_.date);fillZeros();save();render();toast('حذف شد')})}
   else if(a==='q')quick(t.dataset.id,t.dataset.k);
   else if(a==='dsave')saveDay();
