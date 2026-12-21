@@ -199,6 +199,7 @@ textarea{resize:vertical;min-height:64px}
 #modal .dt{font-size:13px}
 #modal .tw{max-height:55vh;overflow:auto}
 #mb.col .btn{flex:1 1 100%}
+#app .acts{flex-wrap:wrap}
 #mta{height:170px;direction:ltr;font:13px ui-monospace,monospace}
 .pkrow{display:grid;grid-template-columns:1fr 1.6fr 1.15fr;gap:8px}
 .rgh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
@@ -209,6 +210,19 @@ textarea{resize:vertical;min-height:64px}
 .rgc button.end{background:#2f62d9;color:#fff;border-radius:10px}
 .rgc button:disabled{opacity:.3}
 .rgs{margin:10px 0 0;font-size:13px;font-weight:400}
+.minir{display:flex;justify-content:flex-end;margin:6px 0 10px}
+.mini{border:1px solid var(--b);background:var(--card);color:inherit;font:inherit;font-size:12px;border-radius:99px;padding:6px 12px}
+.mini.on{background:#2f62d9;border-color:#2f62d9;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.yrep table{width:100%;border-collapse:collapse;font-size:13px}
+.yrep th,.yrep td{border:1px solid var(--b);padding:5px 8px;text-align:start}
+.yrep h2{font-size:15px;margin:18px 0 6px}
+.yrep .tot{background:rgba(70,120,230,.14)}
+.hb{margin:8px 0;font-size:12px}.hb div{display:flex;justify-content:space-between;gap:8px}
+.hb i{display:block;height:8px;border-radius:4px;background:#2f62d9}
+.vb{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--b)}
+.vb i{flex:1;background:#2f62d9;border-radius:2px 2px 0 0}
+.vbx{display:flex;justify-content:space-between;font-size:11px}
 .pimgs{max-height:42vh;overflow:auto}
 .pimgs img{display:block;width:100%;margin-bottom:8px;border:1px solid var(--b);-webkit-touch-callout:default;user-select:auto}
 #print{display:none}
@@ -828,7 +842,7 @@ function homeHTML(){
     const v=bv(b.id,d),hv=has(b.id,d),k=rstat(b.id,d).k,ms=missed(b.id,d),mt2=bTot(b.id,R.from,R.to);
     h+=`<button class="bp" data-act="go" data-v="booth" data-b="${b.id}"><span class="tile">${fa(i+1)}<i class="dot ${k}" title="${stTxt({k})}"></i></span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner)+' · ':''}${mt2>=1e6?'این ماه '+fa(+(mt2/1e6).toFixed(1))+' میلیون':mt2?'این ماه '+fa(mt2):'بدون فروش این ماه'}</small></span><span class="amt${hv&&v?'':' nil'}"><b class="${ms?'nr':''}">${ms?'گزارش نداده':hv?fa(v):'—'}</b><small>${ms?'':'ریال'}</small></span>${IC.chev}</button>`;
   });
-  h+=`</div><div class="acts"><button class="btn" data-act="go" data-v="day">${IC.edit}ثبت فروش همه</button><button class="btn ghost" data-act="go" data-v="report">${IC.chart}گزارش ماهانه</button></div><div class="vers">نسخه ${APPV}</div>`;
+  h+=`</div><div class="acts"><button class="btn" data-act="go" data-v="day">${IC.edit}ثبت فروش همه</button><button class="btn ghost" data-act="go" data-v="report">${IC.chart}گزارش ماهانه</button><button class="btn ghost" data-act="go" data-v="year">گزارش یک‌ساله</button><button class="btn ghost" data-act="go" data-v="chart">نمودارها</button></div><div class="vers">نسخه ${APPV}</div>`;
   return h;
 }
 function boothHTML(){
@@ -837,13 +851,13 @@ function boothHTML(){
   const best=rows.reduce((m,r)=>r.v>m.v?r:m,{v:0,d:''});
   let h=`<div class="bp static"><span class="tile">${fa(bi+1)}</span><span class="nm"><b>${esc(b.name)}</b><small>${b.owner?esc(b.owner):'مالک برند را از تنظیمات بنویسید'}</small></span></div>`;
   h+=`<section class="hero"><div class="hl">جمع کل فروش ${ymLbl(ym)}</div><div class="hn">${fa(tot)}<small>ریال</small></div><div class="hs c3"><div><span>تعداد روز</span><b>${fa(rows.length)}</b></div><div><span>میانگین هر روز</span><b>${fa(rows.length?r2(tot/rows.length):0)}</b></div><div><span>بهترین روز</span><b>${best.v?fa(best.v):'—'}</b></div></div><div class="row" style="margin-top:14px"><button class="btn wht" data-act="bpdf" data-id="${b.id}" data-ym="${ym}">PDF ماهانه این غرفه</button></div></section>`;
-  h+=`<section class="card"><h3>فروش ${pdate(d)}</h3><label for="d_amt">مبلغ فروش این روز (ریال)</label><input type="text" id="d_amt" inputmode="decimal" autocomplete="off" value="${esc(cur?(/[۰-۹]/.test(cur)?cur:String(cur).replace(/\B(?=(\d{3})+(?!\d))/g,',')):'')}"><label for="s_note">توضیحات (اختیاری)</label><input type="text" id="s_note" autocomplete="off" value="${esc(nt)}"><div class="row"><button class="btn" data-act="bsave">${cur!==''?'ذخیره تغییر':'ثبت فروش'}</button><button class="btn ghost" data-act="range">ثبت گزارش چند روز</button>${cur!==''?'<button class="btn ghost" data-act="bclear">حذف فروش این روز</button>':''}</div></section>`;
+  h+=`<section class="card"><h3>فروش ${pdate(d)}</h3><label for="d_amt">مبلغ فروش این روز (ریال)</label><input type="text" id="d_amt" inputmode="decimal" autocomplete="off" value="${esc(cur?(/[۰-۹]/.test(cur)?cur:String(cur).replace(/\B(?=(\d{3})+(?!\d))/g,',')):'')}"><label for="s_note">توضیحات (اختیاری)</label><input type="text" id="s_note" autocomplete="off" value="${esc(nt)}"><div class="row"><button class="btn" data-act="bsave">${cur!==''?'ذخیره تغییر':'ثبت فروش'}</button>${cur!==''?'<button class="btn ghost" data-act="bclear">حذف فروش این روز</button>':''}<button class="mini" style="flex:0 0 auto;margin-inline-start:auto;align-self:center" data-act="range">＋ چند روز</button></div></section>`;
   h+=`<section class="card"><h3>روزهای فروش (برای ویرایش بزنید)</h3>`+(rows.length?rows.slice().reverse().map(r=>`<button class="drow" data-act="setd" data-d="${r.d}"><span>${pdate(r.d)}<em class="ed">ویرایش</em>${r.n?`<small>${esc(r.n)}</small>`:''}</span><b>${fr(r.v)}</b></button>`).join(''):`<div class="empty">در این ماه فروشی ثبت نشده</div>`)+`</section>`;
   return h;
 }
 function dayHTML(){
   const d=S_.date;
-  let h=`<section class="hero"><div class="hl">جمع کل ${pdate(d)}</div><div class="hn"><span id="daytot">${fa(allDay(d))}</span><small>ریال</small></div></section><div class="sec-h"><span>پنل ثبت فروش</span></div>`;
+  let h=`<section class="hero"><div class="hl">جمع کل ${pdate(d)}</div><div class="hn"><span id="daytot">${fa(allDay(d))}</span><small>ریال</small></div></section><div class="minir"><button class="mini" data-act="rangeall">＋ ثبت گزارش چند روز</button></div><div class="sec-h"><span>پنل ثبت فروش</span></div>`;
   const no=DB.booths.filter(b=>!rep(b.id,d));
   if(no.length===DB.booths.length)h+=`<section class="card warnbox">هنوز گزارشی ثبت نشده. اول مشخص کنید کی گزارش داده.</section>`;
   DB.booths.forEach((b,i)=>{
@@ -954,7 +968,7 @@ function openStatus(id,d){
 function attHTML(){
   const m=S_.am;
   let h=`<div class="seg">${[['d','روزانه'],['w','هفتگی'],['m','ماهانه']].map(x=>`<button data-act="am" data-m="${x[0]}" class="${m===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
-  return h+(m==='d'?attDayHTML():attRangeHTML(m));
+  return h+'<div class="minir"><button class="mini" data-act="rangeall">＋ ثبت گزارش چند روز</button></div>'+(m==='d'?attDayHTML():attRangeHTML(m));
 }
 const attBanner=(title,sub)=>`<div class="pbanner"><div class="ptt"><h1>${title}</h1><div class="psub">${sub}</div></div><div class="pmeta"><span>تاریخ تهیه</span><b>${pdate(today())}</b></div></div>`;
 function buildAttDayPrint(d){
@@ -1015,14 +1029,14 @@ function backupNote(){
 function render(){
   const v=S_.view,b=v==='booth'?BO(S_.b):null;
   $('#back').style.display=v==='home'?'none':'';
-  $('#ttl').textContent=v==='home'?DB.title:v==='booth'?(b?b.name:'غرفه'):v==='day'?'ثبت فروش همه‌ی غرفه‌ها':v==='att'?'وضعیت گزارش‌دهی غرفه‌ها':v==='report'?'گزارش ماهانه':'تنظیمات';
+  $('#ttl').textContent=v==='home'?DB.title:v==='booth'?(b?b.name:'غرفه'):v==='day'?'ثبت فروش همه‌ی غرفه‌ها':v==='att'?'وضعیت گزارش‌دهی غرفه‌ها':v==='report'?'گزارش ماهانه':v==='year'?'گزارش ۳۶۵ روز گذشته':v==='chart'?'نمودار و مقایسه':'تنظیمات';
   document.title=DB.title;
   $('#dateBtn').textContent=pdate(S_.date);
   $('#datebar').style.display=(v==='home'||v==='booth'||v==='day'||v==='report'||(v==='att'&&S_.am==='d'))?'':'none';
   const app=$('#app');
   if(v!=='settings')S_.unlocked=false;
   document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='booth'&&t.dataset.v==='home')));
-  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
+  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():v==='year'?yearHTML():v==='chart'?chartHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML());
   if(v==='settings'&&DB.pw&&!S_.unlocked)setTimeout(()=>{const e=$('#pw_in');if(e)e.focus()},350);
   if(S_.last!==v){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');S_.last=v;if(v==='home')countUp();clearTimeout(S_.et);S_.et=setTimeout(()=>app.classList.remove('enter'),1500)}
 }
@@ -1115,6 +1129,31 @@ function rangeAmount(id,a,z){
       if(old)ask(fa(old)+' روز از این بازه قبلاً ثبت شده. جایگزین شود؟',put);else put()}},
     {l:'برگشت',c:'ghost',keep:true,f:()=>rangeCal(id,ymOf(a),a,z)}]});
 }
+function rangePick(){modal('کدام غرفه؟',{col:true,btns:DB.booths.map(b=>({l:b.name,c:'ghost',keep:true,f:()=>rangeCal(b.id,ymOf(S_.date),'','')})).concat({l:'انصراف',c:'ghost'})})}
+/* گزارش ۳۶۵ روز گذشته */
+function yearTables(){
+  const to=today(),from=addDays(to,-364),day={};let grand=0;
+  const tbl=(head,rows,label,tot)=>pTbl([['تاریخ',0,'55%'],[head,1,'45%']],'<tbody>'+rows.map(r=>'<tr><td>'+pD(r[0])+'</td><td class="n">'+fa(r[1])+'</td></tr>').join('')+'<tr class="tot"><td><b>'+label+'</b></td><td class="n"><b>'+fa(tot)+'</b></td></tr></tbody>');
+  const parts=DB.booths.map(b=>{const R=bRows(b.id,from,to),tot=r2(R.reduce((a,r)=>a+r.v,0));grand=r2(grand+tot);
+    R.forEach(r=>day[r.d]=r2((day[r.d]||0)+r.v));
+    return '<h2>'+pbd(b.name)+'</h2>'+(R.length?tbl('فروش',R.map(r=>[r.d,r.v]),'جمع غرفه',tot):'<div class="pm">گزارشی ثبت نشده.</div>')});
+  const D=Object.keys(day).sort();
+  return parts.join('')+'<h2>جمع روزانه‌ی همه‌ی غرفه‌ها</h2>'+(D.length?tbl('جمع روز',D.map(d=>[d,day[d]]),'جمع کل',grand):'<div class="pm">گزارشی ثبت نشده.</div>')+'<h2>جمع کل ۳۶۵ روز: '+fa(grand)+' ریال</h2>';
+}
+function yearHTML(){return '<div class="row" style="margin-bottom:12px"><button class="btn" data-act="ypdf">دریافت PDF</button></div><section class="card yrep">'+yearTables()+'</section>'}
+/* نمودارها */
+function hbars(items){const mx=Math.max(1,...items.map(x=>x[1]));return items.map(x=>'<div class="hb"><div><span>'+x[0]+'</span><b>'+fa(x[1])+(x[2]||'')+'</b></div><i style="width:'+(x[1]/mx*100)+'%"></i></div>').join('')}
+function chartHTML(){
+  const b=BO(S_.cb)||DB.booths[0],t=today(),n=S_.cp||30,ym=ymOf(t);
+  const months=Array.from({length:12},(_,i)=>{const m=ym-11+i,R=ymRng(m);return[ymLbl(m),bTot(b.id,R.from,R.to)]});
+  const days=Array.from({length:30},(_,i)=>{const d=addDays(t,i-29);return[d,bv(b.id,d)]}),mx=Math.max(1,...days.map(x=>x[1]));
+  const cmp=DB.booths.map(x=>[esc(x.name),bTot(x.id,addDays(t,1-n),t)]).sort((a,c)=>c[1]-a[1]),all=cmp.reduce((a,x)=>a+x[1],0);
+  let h='<section class="card"><h3>مقایسه‌ی غرفه‌ها</h3><div class="seg">'+[30,90,365].map(k=>'<button data-act="cp" data-n="'+k+'" class="'+(k===n?'on':'')+'">'+fa(k)+' روز</button>').join('')+'</div>';
+  h+=all?hbars(cmp.map(x=>[x[0],x[1],' ('+fa(Math.round(x[1]/all*100))+'٪)'])):'<div class="empty">در این بازه فروشی ثبت نشده</div>';
+  h+='</section><section class="card"><h3>تحلیل فروش هر غرفه</h3><div class="chips">'+DB.booths.map(x=>'<button class="mini'+(x.id===b.id?' on':'')+'" data-act="cb" data-id="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>';
+  h+='<div class="hint">فروش روزانه، ۳۰ روز اخیر (بیشترین: '+fa(Math.max(0,...days.map(x=>x[1])))+')</div><div class="vb">'+days.map(x=>'<i title="'+pdate(x[0])+' : '+fa(x[1])+'" style="height:'+(x[1]/mx*100)+'%"></i>').join('')+'</div><div class="vbx"><span>'+pd(pshort(days[0][0]))+'</span><span>امروز</span></div>';
+  return h+'<div class="hint">فروش ۱۲ ماه اخیر</div>'+hbars(months)+'</section>';
+}
 function saveDay(){
   const upd=[];
   for(const b of DB.booths){const el=document.getElementById('d_'+b.id);if(!el)continue;const v=normMoney(el.value.trim());
@@ -1141,6 +1180,10 @@ document.addEventListener('click',e=>{
     DB.sales[b.id][S_.date]=v;stampSet(b.id,S_.date);const n=nmz($('#s_note').value);if(n)DB.notes[b.id][S_.date]=n;else delete DB.notes[b.id][S_.date];
     save();render();toast('ثبت شد ')}
   else if(a==='range')rangeCal(S_.b,ymOf(S_.date),'','');
+  else if(a==='rangeall')rangePick();
+  else if(a==='ypdf'){if(!allTot(addDays(today(),-364),today())){toast('فروشی ثبت نشده');return}doPdf(expBanner(pbd(DB.title)+' — گزارش ۳۶۵ روز','از '+pdate(addDays(today(),-364))+' تا '+pdate(today()))+yearTables(),'booths-365-days')}
+  else if(a==='cb'){S_.cb=t.dataset.id;render()}
+  else if(a==='cp'){S_.cp=+t.dataset.n;render()}
   else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];stampDel(b.id,S_.date);fillZeros();save();render();toast('حذف شد')})}
   else if(a==='q')quick(t.dataset.id,t.dataset.k);
   else if(a==='dsave')saveDay();
