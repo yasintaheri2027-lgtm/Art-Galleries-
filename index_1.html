@@ -1037,7 +1037,7 @@ function render(){
   const app=$('#app');
   if(v!=='settings')S_.unlocked=false;
   document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='booth'&&t.dataset.v==='home')));
-  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():v==='year'?yearHTML():v==='chart'?chartHTML():(DB.pw&&!S_.unlocked?lockHTML():settingsHTML()+tgHTML()+resetHTML());
+  app.innerHTML=v==='home'?installCard()+homeHTML():v==='booth'?boothHTML():v==='day'?dayHTML():v==='att'?attHTML():v==='report'?reportHTML():v==='year'?yearHTML():v==='chart'?chartHTML():(DB.pw&&!S_.unlocked?lockHTML()+forgotHTML():settingsHTML()+recHTML()+tgHTML()+resetHTML());
   if(v==='settings'&&DB.pw&&!S_.unlocked)setTimeout(()=>{const e=$('#pw_in');if(e)e.focus()},350);
   if(S_.last!==v){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');S_.last=v;if(v==='home')countUp();clearTimeout(S_.et);S_.et=setTimeout(()=>app.classList.remove('enter'),1500)}
 }
@@ -1189,6 +1189,31 @@ function resetMoney(){
   try{localStorage.setItem('booths_reset_done','1')}catch(e){}
   render();toast('داده‌های مالی پاک شد');
 }
+/* فراموشی رمز: کد تلگرامی یا کد بازیابی */
+function rnd(n){const a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,x=>x%10).join('')}
+function forgotHTML(){return '<div class="minir"><button class="mini" data-act="forgot">رمز را فراموش کرده‌ام</button></div>'}
+function recHTML(){return DB.pw?'<section class="card"><h3>کد بازیابی رمز</h3><div class="hint">اگر رمز را فراموش کنید، با این کد بدون اینترنت وارد می‌شوید.</div><div class="row"><button class="btn ghost" data-act="recnew">'+(DB.rec?'ساخت کد جدید':'ساخت کد بازیابی')+'</button></div></section>':''}
+async function recNew(){const code=rnd(10),salt=rnd(8);DB.rec={s:salt,h:await hashPw(code,salt)};save();render();
+  modal('کد بازیابی',{msg:'این کد را روی کاغذ بنویسید. فقط همین یک بار نشان داده می‌شود: '+code,btns:[{l:'نوشتم'}]})}
+let OTP=null;
+function forgotModal(){
+  const c=tgGet(),tg=!!(c.token&&c.chat);
+  if(!tg&&!DB.rec){modal('بازیابی رمز',{msg:'تلگرام یا کد بازیابی از قبل تنظیم نشده است.',btns:[{l:'بستن'}]});return}
+  const btns=[{l:'تأیید',keep:true,f:async()=>{
+    const v=clean($('#rc').value).trim();let ok=false;
+    if(OTP&&Date.now()<OTP.until&&OTP.tries>0){OTP.tries--;ok=v===OTP.code}
+    if(!ok&&DB.rec&&v.length===10)ok=(await hashPw(v,DB.rec.s))===DB.rec.h;
+    if(!ok){toast('کد درست نیست یا منقضی شده');return}
+    OTP=null;delete DB.pw;delete DB.rec;S_.unlocked=true;$('#modal').hidden=true;save();render();toast('رمز حذف شد؛ رمز جدید بگذارید')}}];
+  if(tg)btns.push({l:'ارسال کد به تلگرام',c:'ghost',keep:true,f:async()=>{
+    if(OTP&&Date.now()-OTP.at<60000){toast('یک دقیقه صبر کنید');return}
+    const code=rnd(6);
+    try{const r=await fetch('https://api.telegram.org/bot'+c.token+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:c.chat,text:'کد بازیابی رمز: '+code})});if(!r.ok)throw 0;
+      OTP={code,at:Date.now(),until:Date.now()+300000,tries:5};toast('کد ارسال شد (۵ دقیقه اعتبار)')}
+    catch(e){toast('ارسال نشد؛ اینترنت و فیلترشکن را بررسی کنید')}}});
+  btns.push({l:'انصراف',c:'ghost'});
+  modal('بازیابی رمز',{col:true,html:'<label for="rc">کد تلگرام یا کد بازیابی</label><input type="text" id="rc" inputmode="numeric" autocomplete="off" dir="ltr">',btns});
+}
 function saveDay(){
   const upd=[];
   for(const b of DB.booths){const el=document.getElementById('d_'+b.id);if(!el)continue;const v=normMoney(el.value.trim());
@@ -1222,6 +1247,8 @@ document.addEventListener('click',e=>{
   else if(a==='tgsave'){const token=$('#tg_token').value.trim(),chat=clean($('#tg_chat').value).trim();
     if((token||chat)&&!(/^\d+:[\w-]+$/.test(token)&&chat)){toast('توکن یا شناسه‌ی چت درست نیست');return}
     tgSet({token,chat});render();if(token)tgSend(true);else toast('پشتیبان تلگرام خاموش شد')}
+  else if(a==='forgot')forgotModal();
+  else if(a==='recnew')recNew();
   else if(a==='tgnow')tgSend(true);
   else if(a==='reset1')modal('پاک کردن داده‌های مالی',{col:true,msg:'همه‌ی فروش‌ها، توضیحات، وضعیت گزارش‌ها و سابقه‌ی تسویه پاک می‌شود. برگشت ندارد و این دکمه فقط یک بار کار می‌کند.',btns:[{l:'اول پشتیبان بگیر',keep:true,f:backupModal},{l:'پاک کن',c:'red',f:resetMoney},{l:'انصراف',c:'ghost'}]});
   else if(a==='bclear'){const b=BO(S_.b);ask('فروش این روز حذف شود؟',()=>{delete DB.sales[b.id][S_.date];delete DB.notes[b.id][S_.date];stampDel(b.id,S_.date);fillZeros();save();render();toast('حذف شد')})}
