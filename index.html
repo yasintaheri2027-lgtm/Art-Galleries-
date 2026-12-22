@@ -1456,6 +1456,19 @@ const base=render;
 const P={ym:ymOf(today()),b:'',amt:'',unit:'1',date:today(),note:''};
 const keepPay=()=>{if(!$('#pay_b'))return;P.b=$('#pay_b').value;P.amt=$('#pay_amt').value;P.note=$('#pay_note').value;P.unit=$('#pay_box select[data-unit]').value};
 const money=n=>fa(n)+' ریال';
+function sharePdf(){
+  const ym=P.ym,R=shareData(ym),ids=R.map(x=>x.b.id),sum=k=>r2(R.reduce((a,x)=>a+x[k],0));
+  const pays=(DB.pays||[]).filter(p=>(p.ym??ymOf(p.date))===ym&&ids.includes(p.b)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!sum('sales')&&!pays.length){toast('در این ماه فروش یا واریزی ثبت نشده');return}
+  const left=v=>mf(Math.abs(v))+(v<0?' (اضافه)':''),n=v=>`<td class="n">${v}</td>`;
+  let h=expBanner(pbd(DB.title)+' — سهم مشارکت '+ymLbl(ym),'مهلت واریز: '+pdate(payLimit(ym)))+
+    pTbl([['غرفه',0,'22%'],['درصد',1,'10%'],['فروش (ریال)',1],['سهم ما (ریال)',1],['واریزشده (ریال)',1],['مانده (ریال)',1]],'<tbody>'+
+    R.map(x=>`<tr><td>${pbd(x.b.name)}</td>${n(x.pct===''?'—':fa(x.pct)+'٪')}${n(mf(x.sales))}${n(x.pct===''?'—':mf(x.due))}${n(mf(x.paid))}${n(x.pct===''?'—':left(x.left))}</tr>`).join('')+
+    `<tr><td><b>جمع کل</b></td>${n('')}${n(mf(sum('sales')))}${n(mf(sum('due')))}${n(mf(sum('paid')))}${n(left(sum('left')))}</tr></tbody>`);
+  if(pays.length)h+='<h2>واریزها</h2>'+pTbl([['تاریخ',0,'20%'],['غرفه',0,'24%'],['مبلغ (ریال)',1,'24%'],['توضیحات',0]],'<tbody>'+
+    pays.map(p=>`<tr><td>${pD(p.date)}</td><td>${pbd(R.find(x=>x.b.id===p.b).b.name)}</td>${n(mf(p.amt))}<td>${pbd(p.note||'—')}</td></tr>`).join('')+'</tbody>');
+  doPdf(h,'share-'+fdate(ym));
+}
 function shareHTML(){
   const mon=ymLbl(P.ym),pays=(DB.pays||[]).filter(p=>(p.ym??ymOf(p.date))===P.ym),R=shareData(P.ym);
   const sum=k=>r2(R.reduce((a,x)=>a+x[k],0));
@@ -1467,7 +1480,7 @@ function shareHTML(){
   <div class="row"><button class="btn" data-x="pay">ثبت واریز</button></div></section>`
   +R.map(x=>`<section class="card"><h3>${esc(x.b.name)}${x.pct===''?'':' — '+fa(x.pct)+'٪'}</h3><div><b>${status(x,P.ym)}</b></div><div>فروش: ${money(x.sales)}</div>${x.pct===''?'<div class="hint">درصد این غرفه را در تنظیمات وارد کنید.</div>':`<div>سهم ما: <b>${money(x.due)}</b></div>`}<div>واریزشده: ${money(x.paid)}</div>${x.pct===''?'':`<div>${x.left<0?'اضافه واریز':'مانده'}: <b>${money(Math.abs(x.left))}</b></div>`}
   ${pays.filter(p=>p.b===x.b.id).sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<div class="hint">${pdate(p.date)}: ${money(p.amt)}${p.note?' — '+esc(p.note):''} <button class="chip" data-x="pdel" data-id="${p.at}">حذف</button></div>`).join('')}</section>`).join('')+`<section class="hero"><div class="hl">سهم مشارکت ما در ${mon}</div><div class="hn">${fa(sum('due'))}<small>ریال</small></div></section>
-  <section class="card"><div>فروش کل: <b>${money(sum('sales'))}</b></div><div>دریافت‌شده: <b>${money(sum('paid'))}</b></div><div>مانده: <b>${money(sum('left'))}</b></div></section>`;
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-x="spdf">گزارش PDF سهم مشارکت</button></div><section class="card"><div>فروش کل: <b>${money(sum('sales'))}</b></div><div>دریافت‌شده: <b>${money(sum('paid'))}</b></div><div>مانده: <b>${money(sum('left'))}</b></div></section>`;
 }
 render=function(){
   const v=S_.view;
@@ -1494,6 +1507,7 @@ document.addEventListener('change',e=>{const id=e.target.dataset.pct;if(id===und
 document.addEventListener('click',e=>{const t=e.target.closest('[data-x]');if(!t)return;const a=t.dataset.x,id=t.dataset.id;
   if(a==='go')go(t.dataset.v);
   else if(a==='pm'){keepPay();P.ym+=Number(t.dataset.n);render()}
+  else if(a==='spdf'){keepPay();sharePdf()}
   else if(a==='pdate'){keepPay();pick(P.date,d=>{P.date=d})}
   else if(a==='pay'){keepPay();const el=$('#pay_amt'),v=inRial(normMoney(P.amt.trim()),el);
     if(!okAmt(v)||!(num(v)>0)){toast('مبلغ واریز را درست وارد کنید');return}
