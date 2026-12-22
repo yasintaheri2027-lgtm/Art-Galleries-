@@ -506,7 +506,6 @@ const reLat=new RegExp(LATS,'g'),reBd=new RegExp('('+LATS+')|(\\([^()]*\\))','g'
 /* واحد پول: داده‌ها همیشه ریال ذخیره می‌شوند */
 const mf=n=>'<bdi data-r="'+n+'">'+fa(n)+'</bdi>';
 const toToman=h=>h.replace(/<bdi data-r="([^"]*)">[^<]*<\/bdi>/g,(m,n)=>fa(r2(Number(n)/10))).replace(/\(ریال\)/g,'(تومان)').replace(/به ریال/g,'به تومان').replace(/ ریال<\/h2>/g,' تومان</h2>').replace(/(<\/bdi>|[۰-۹]) ریال/g,'$1 تومان');
-const bothUnits=h=>h+'<div class="pbk" style="break-before:page;height:1px"></div>'+toToman(h);
 const unitSel=target=>`<select data-unit="${target}" data-prev="1" aria-label="واحد پول"><option value="1">ریال</option><option value="10">تومان</option></select>`;
 const unitOf=el=>{const u=[...document.querySelectorAll('select[data-unit]')].find(x=>el.matches(x.dataset.unit));return u?+u.value:1};
 const inRial=(v,el)=>v!==''&&okAmt(v)&&unitOf(el)===10?String(r2(num(v)*10)):v;
@@ -704,10 +703,16 @@ async function buildPdfBlob(html){
 }
 function dlFile(f){try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(e){}}
 let PDFBUSY=false;
-async function doPdf(html,name){
-  if(PDFBUSY){toast('PDF قبلی هنوز در حال ساخت است');return}
+function doPdf(html,name){
   html=html||buildPrint();name=name||('tetis-report-'+pshort(S_.from).replace(/\//g,'-')+'_'+pshort(S_.to).replace(/\//g,'-'));
-  if(/data-r=/.test(html))html=bothUnits(html);
+  if(!/data-r=/.test(html))return runPdf(html,name);
+  modal('نسخه PDF را انتخاب کنید',{col:true,btns:[
+    {l:'نسخه ریالی',f:()=>runPdf(html,name+'-rial')},
+    {l:'نسخه تومانی',f:()=>runPdf(toToman(html),name+'-toman')},
+    {l:'انصراف',c:'ghost'}]});
+}
+async function runPdf(html,name){
+  if(PDFBUSY){toast('PDF قبلی هنوز در حال ساخت است');return}
   LASTPRINT={html,name};
   toast('در حال ساخت PDF… کمی صبر کنید');
   PDFBUSY=true;
@@ -1404,10 +1409,23 @@ function info(b){
 }
 const when=x=>x.k==='over'?fa(-x.left)+' روز گذشته':x.k==='today'?'امروز موعد تسویه است':fa(x.left)+' روز مانده';
 const all=()=>DB.booths.map(info).sort((a,b)=>a.left-b.left);
+/* تسویه‌ی ماهانه: ماه تقویمی، مهلت تا سوم ماه بعد */
+function shareData(ym){
+  const r=ymRng(ym),pays=(DB.pays||[]).filter(p=>(p.ym??ymOf(p.date))===ym);
+  return DB.booths.map(b=>{const pct=C(b.id).pct,sales=bTot(b.id,r.from,r.to),due=pct===''?0:r2(sales*pct/100),paid=r2(pays.filter(p=>p.b===b.id).reduce((a,p)=>a+p.amt,0));return{b,pct,sales,due,paid,left:r2(due-paid)}});
+}
+const payLimit=ym=>addDays(ymRng(ym+1).from,2);
+function status(x,ym){
+  if(x.pct==='')return'درصد وارد نشده';
+  if(today()<=ymRng(ym).to)return'ماه هنوز تمام نشده';
+  if(x.left<=0)return x.due?'تسویه شده':'فروشی ثبت نشده';
+  const l=payLimit(ym);
+  return today()<=l?'مهلت واریز تا '+pdate(l):'⚠️ مهلت گذشته ('+fa(diff(l,today()))+' روز)';
+}
 function alarm(){
-  const A=all().filter(x=>['over','today','soon'].includes(x.k));
-  return (A.length?`<section class="card warnbox" role="alert"><b>⏰ موعد تسویه</b>${A.map(x=>`<div>${esc(x.b.name)}: ${when(x)}</div>`).join('')}</section>`:'')+
-  `<div class="row" style="margin-bottom:12px"><button class="btn" data-x="go" data-v="settle">تسویه با غرفه‌ها</button><button class="btn ghost" data-x="go" data-v="range">گزارش چند روزه</button></div>`;
+  const ym=ymOf(today())-1,A=shareData(ym).filter(x=>x.left>0);
+  return (A.length?`<section class="card warnbox" role="alert"><b>⏰ سهم مشارکت ${ymLbl(ym)}</b>${A.map(x=>`<div>${esc(x.b.name)}: ${fa(x.left)} ریال — ${status(x,ym)}</div>`).join('')}</section>`:'')+
+  `<div class="row" style="margin-bottom:12px"><button class="btn ghost" data-x="go" data-v="range">گزارش چند روزه</button></div>`;
 }
 function settleHTML(){
   return `<section class="card"><div class="hint" style="margin:0">برای هر غرفه تاریخ شروع و درصد خودتان را بزنید. روز سی‌ام بعد از شروع، موعد تسویه است و از ${fa(WARN)} روز قبل هشدار می‌دهد.</div></section>`+
@@ -1439,22 +1457,22 @@ const P={ym:ymOf(today()),b:'',amt:'',unit:'1',date:today(),note:''};
 const keepPay=()=>{if(!$('#pay_b'))return;P.b=$('#pay_b').value;P.amt=$('#pay_amt').value;P.note=$('#pay_note').value;P.unit=$('#pay_box select[data-unit]').value};
 const money=n=>fa(n)+' ریال';
 function shareHTML(){
-  const R0=ymRng(P.ym),mon=ymLbl(P.ym),pays=(DB.pays||[]).filter(p=>(p.ym??ymOf(p.date))===P.ym);
-  const R=DB.booths.map(b=>{const pct=C(b.id).pct,sales=bTot(b.id,R0.from,R0.to),due=pct===''?0:r2(sales*pct/100),paid=r2(pays.filter(p=>p.b===b.id).reduce((a,p)=>a+p.amt,0));return{b,pct,sales,due,paid,left:r2(due-paid)}});
+  const mon=ymLbl(P.ym),pays=(DB.pays||[]).filter(p=>(p.ym??ymOf(p.date))===P.ym),R=shareData(P.ym);
   const sum=k=>r2(R.reduce((a,x)=>a+x[k],0));
   let u=unitSel('#pay_amt');if(P.unit==='10')u=u.replace('data-prev="1"','data-prev="10"').replace('value="10"','value="10" selected');
-  return `<div class="row" style="margin-bottom:12px"><button class="btn ghost" data-x="pm" data-n="-1">ماه قبل</button><b>${mon}</b><button class="btn ghost" data-x="pm" data-n="1">ماه بعد</button></div>
+  return `<div class="row" style="margin-bottom:12px"><button class="btn ghost" data-x="pm" data-n="-1">ماه قبل</button><b>${mon}</b><button class="btn ghost" data-x="pm" data-n="1">ماه بعد</button></div><div class="hint">از اول تا آخر ${mon} — مهلت واریز: ${pdate(payLimit(P.ym))}</div>
   <section class="card" id="pay_box"><h3>ثبت واریز برای ${mon}</h3><label for="pay_b">چه کسی واریز کرد</label><select id="pay_b">${DB.booths.map(b=>`<option value="${b.id}"${P.b===b.id?' selected':''}>${esc(b.name)}${b.owner?' — '+esc(b.owner):''}</option>`).join('')}</select>
   <label>واحد مبلغ</label>${u}<label for="pay_amt">مبلغ</label><input type="text" id="pay_amt" inputmode="decimal" autocomplete="off" value="${esc(P.amt)}">
   <div class="row"><button class="btn ghost" data-x="pdate">تاریخ واریز: ${pdate(P.date)}</button></div><label for="pay_note">توضیحات (اختیاری)</label><input type="text" id="pay_note" autocomplete="off" value="${esc(P.note)}">
   <div class="row"><button class="btn" data-x="pay">ثبت واریز</button></div></section>`
-  +R.map(x=>`<section class="card"><h3>${esc(x.b.name)}${x.pct===''?'':' — '+fa(x.pct)+'٪'}</h3><div>فروش: ${money(x.sales)}</div>${x.pct===''?'<div class="hint">درصد این غرفه را در تنظیمات وارد کنید.</div>':`<div>سهم ما: <b>${money(x.due)}</b></div>`}<div>واریزشده: ${money(x.paid)}</div>${x.pct===''?'':`<div>${x.left<0?'اضافه واریز':'مانده'}: <b>${money(Math.abs(x.left))}</b></div>`}
+  +R.map(x=>`<section class="card"><h3>${esc(x.b.name)}${x.pct===''?'':' — '+fa(x.pct)+'٪'}</h3><div><b>${status(x,P.ym)}</b></div><div>فروش: ${money(x.sales)}</div>${x.pct===''?'<div class="hint">درصد این غرفه را در تنظیمات وارد کنید.</div>':`<div>سهم ما: <b>${money(x.due)}</b></div>`}<div>واریزشده: ${money(x.paid)}</div>${x.pct===''?'':`<div>${x.left<0?'اضافه واریز':'مانده'}: <b>${money(Math.abs(x.left))}</b></div>`}
   ${pays.filter(p=>p.b===x.b.id).sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<div class="hint">${pdate(p.date)}: ${money(p.amt)}${p.note?' — '+esc(p.note):''} <button class="chip" data-x="pdel" data-id="${p.at}">حذف</button></div>`).join('')}</section>`).join('')+`<section class="hero"><div class="hl">سهم مشارکت ما در ${mon}</div><div class="hn">${fa(sum('due'))}<small>ریال</small></div></section>
   <section class="card"><div>فروش کل: <b>${money(sum('sales'))}</b></div><div>دریافت‌شده: <b>${money(sum('paid'))}</b></div><div>مانده: <b>${money(sum('left'))}</b></div></section>`;
 }
 render=function(){
   const v=S_.view;
   if(v==='share'){
+    if(S_.last!=='share'){const m=ymOf(today());P.ym=shareData(m-1).some(x=>x.left>0||(x.pct===''&&x.sales>0))?m-1:m}
     S_.unlocked=false;$('#back').style.display='';$('#datebar').style.display='none';$('#ttl').textContent='سهم مشارکت در فروش';
     document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
     $('#app').innerHTML=shareHTML();S_.last=v;return;
